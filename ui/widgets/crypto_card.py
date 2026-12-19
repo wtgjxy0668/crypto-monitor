@@ -52,7 +52,7 @@ class CryptoCard(CardWidget):
         self._card_chart_timer = QTimer(self)
         self._card_chart_timer.timeout.connect(self._fetch_card_chart)
         self._card_chart_timer.start(60000)
-            QTimer.singleShot(500, self._fetch_card_chart)
+        QTimer.singleShot(500, self._fetch_card_chart)
 
 
         @staticmethod
