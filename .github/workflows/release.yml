@@ -53,11 +53,10 @@ jobs:
         if: matrix.os == 'windows-latest'
         run: choco install innosetup
 
-      - name: Syntax check
-        run: uv run python -m compileall -q main.py core ui config
         - name: Build on Windows
         if: matrix.os == 'windows-latest'
         run: |
+          uv run python -m compileall -q main.py core ui config
           .\build.ps1 -i
           $found = uv run pyi-archive_viewer dist\crypto-monitor.exe -l -r | Select-String 'crypto_card'; if (-not $found) { exit 1 }; $found
           Move-Item dist\crypto-monitor.exe dist\${{ matrix.artifact_name_prefix }}-${{ env.VERSION }}.exe
