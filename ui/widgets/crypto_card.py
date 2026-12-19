@@ -45,8 +45,6 @@ class CryptoCard(CardWidget):
         self._price_color = None
 
         self._setup_ui()
-        self._load_icon()
-
         self.hover_card = HoverCard(parent=None)
 
         self.hover_card.update_theme(self._theme_mode)
@@ -56,6 +54,11 @@ class CryptoCard(CardWidget):
         self._card_chart_timer.start(60000)
         QTimer.singleShot(500, self._fetch_card_chart)
 
+
+        @staticmethod
+        def _short_symbol(text):
+        return text[:3] + "." if len(text) > 4 else text
+
     def update_state(self, state):
         self.update_price(state.current_price, state.trend, state.color)
         self.update_percentage(state.percentage)
@@ -64,15 +67,12 @@ class CryptoCard(CardWidget):
         self._hover_data["low"] = state.low_24h
         self._hover_data["quote_volume"] = state.quote_volume_24h
         self._hover_data["amplitude"] = state.amplitude_24h
-        self._hover_data["change"] = state.percentage
+        self._hover_data["change"] = state.percentage; self._hover_data["name"] = state.display_name or self.pair.split("-")[0]
 
         from core.utils import get_display_name
 
         display_text = get_display_name(self.pair, state.display_name, short=True)
-        self.symbol_label.setText(display_text)
-
-        if state.icon_url and state.icon_url != self._loaded_icon_url:
-            self._load_icon(state.icon_url)
+        self.symbol_label.setText(self._short_symbol(display_text))
 
         if self.hover_card.isVisible():
             self._update_hover_card()
@@ -130,7 +130,7 @@ class CryptoCard(CardWidget):
             volume=self._hover_data["quote_volume"],
             quote_currency=quote_currency,
             amplitude=self._hover_data.get("amplitude", "0.00%"),
-            change=self._hover_data.get("change", "0.00%"),
+            change=self._hover_data.get("change", "0.00%"), name=self._hover_data.get("name", ""),
         )
 
     def _setup_ui(self):
@@ -150,31 +150,21 @@ class CryptoCard(CardWidget):
             secondary_color = "#666666"
 
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(6, 5, 6, 5)
-        layout.setSpacing(4)
+        layout.setContentsMargins(4, 3, 4, 3)
+        layout.setSpacing(2)
 
         header_layout = QHBoxLayout()
-        header_layout.setSpacing(6)
-
-        self.icon_widget = QSvgWidget()
-        self.icon_widget.setFixedSize(16, 16)
-        header_layout.addWidget(self.icon_widget)
-
-        self.image_label = QLabel()
-        self.image_label.setFixedSize(16, 16)
-        self.image_label.setScaledContents(True)
-        self.image_label.setVisible(False)
-        header_layout.addWidget(self.image_label)
+        header_layout.setSpacing(4)
 
         from core.utils import get_display_name
 
-        symbol = get_display_name(self.pair, short=True)
+        symbol = self._short_symbol(get_display_name(self.pair, short=True))
 
         self.symbol_label = QLabel(symbol)
         self.symbol_label.setStyleSheet(
             f"font-weight: bold; font-size: 12px; color: {text_color};"
         )
-        header_layout.addWidget(self.symbol_label)
+        self.symbol_label.setFixedWidth(40); header_layout.addWidget(self.symbol_label)
 
         self.sparkline = Sparkline(self)
         header_layout.addWidget(self.sparkline, 1)

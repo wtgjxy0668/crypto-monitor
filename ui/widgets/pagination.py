@@ -20,8 +20,8 @@ class Pagination(QWidget):
     def _setup_ui(self):
         """Setup pagination UI."""
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(0, 5, 0, 5)
-        layout.setSpacing(10)
+        layout.setContentsMargins(0, 2, 0, 2)
+        layout.setSpacing(6)
 
         layout.addStretch()
 

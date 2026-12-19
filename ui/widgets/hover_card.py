@@ -40,22 +40,22 @@ class HoverCard(QWidget):
         # We'll set a base style here.
 
         self.layout = QVBoxLayout(self)
-        self.layout.setContentsMargins(10, 10, 10, 10)  # Margin for shadow
+        self.layout.setContentsMargins(6, 6, 6, 6)  # Margin for shadow
         self.layout.addWidget(self.container)
 
         # Internal layout
         self.content_layout = QVBoxLayout(self.container)
-        self.content_layout.setContentsMargins(12, 12, 12, 12)
-        self.content_layout.setSpacing(6)
+        self.content_layout.setContentsMargins(8, 8, 8, 8)
+        self.content_layout.setSpacing(4)
 
         # Labels
-        self.high_label = self._create_label()
+        self.name_label = self._create_label(); self.name_label.setStyleSheet("font-family: 'Microsoft YaHei', sans-serif; font-size: 12px; font-weight: bold;"); self.high_label = self._create_label()
         self.low_label = self._create_label()
         self.amplitude_label = self._create_label()
         self.change_label = self._create_label()
         self.vol_label = self._create_label()
 
-        self.content_layout.addWidget(self.high_label)
+        self.content_layout.addWidget(self.name_label); self.content_layout.addWidget(self.high_label)
         self.content_layout.addWidget(self.low_label)
         # Add amplitude between Low and Volume
         self.content_layout.addWidget(self.amplitude_label)
@@ -98,11 +98,11 @@ class HoverCard(QWidget):
         volume: str,
         quote_currency: str,
         amplitude: str = "0.00%",
-        change: str = "0.00%",
+        change: str = "0.00%", name: str = "",
     ):
         """Update the displayed data."""
         # Use bold for keys
-        self.high_label.setText(f"<b>{_('24h High')}:</b> {high}")
+        self.name_label.setText(name); self.name_label.setVisible(bool(name)); self.high_label.setText(f"<b>{_('24h High')}:</b> {high}")
         self.low_label.setText(f"<b>{_('24h Low')}:</b> {low}")
         self.amplitude_label.setText(f"<b>{_('24h Amplitude')}:</b> {amplitude}")
         self.change_label.setText(f"<b>{_('24h Change')}:</b> {change}")
@@ -149,7 +149,7 @@ class HoverCard(QWidget):
     def set_visibility(self, show_stats: bool, show_chart: bool):
         """Set visibility of components."""
         # Stats labels
-        stats_widgets = [
+        stats_widgets = [self.name_label,
             self.high_label,
             self.low_label,
             self.vol_label,

@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.5] - 2026-12-19
+
+### Changed
+- **UI**: Tightened all margins and spacing to leave only a little padding.
+- **UI**: Removed coin icons from cards; long names show first three letters plus a dot; sparklines aligned.
+- **UI**: Hover statistics show the full name first.
+- **Settings**: Renamed card vs statistics mini chart options.
+
 ## [0.5.4] - 2026-12-19
 
 ### Added

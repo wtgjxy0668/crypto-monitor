@@ -106,8 +106,8 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(central)
 
         layout = QVBoxLayout(central)
-        layout.setContentsMargins(10, 8, 10, 8)
-        layout.setSpacing(5)
+        layout.setContentsMargins(3, 3, 3, 3)
+        layout.setSpacing(3)
 
         self.toolbar = Toolbar()
         layout.addWidget(self.toolbar)
@@ -127,7 +127,7 @@ class MainWindow(QMainWindow):
         self.cards_container = QWidget()
         self.cards_layout = QVBoxLayout(self.cards_container)
         self.cards_layout.setContentsMargins(0, 0, 0, 0)
-        self.cards_layout.setSpacing(8)
+        self.cards_layout.setSpacing(4)
         self.cards_layout.addStretch()
 
         self.scroll_area.setWidget(self.cards_container)

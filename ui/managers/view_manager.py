@@ -122,17 +122,17 @@ class ViewManager(QObject):
             self._last_limit = limit
 
             # Precise dimensions
-            CARD_H = 37 + price_font_size
-            CARD_SPACING = 8
+            CARD_H = 31 + price_font_size
+            CARD_SPACING = 4
             content_height = (limit * CARD_H) + (max(0, limit - 1) * CARD_SPACING)
 
-            top_margin, bottom_margin = 7, 8
-            layout_spacing = 5
-            toolbar_h, pagination_h = 34, 34
+            top_margin, bottom_margin = 3, 3
+            layout_spacing = 3
+            toolbar_h, pagination_h = 28, 28
 
             EXPANDED_TOP_GAP = top_margin + toolbar_h + layout_spacing
             EXPANDED_BOTTOM_GAP = layout_spacing + pagination_h + bottom_margin
-            COLLAPSED_GAP = 8
+            COLLAPSED_GAP = 3
 
             current_geom = self._window.geometry()
             target_w = window_width
@@ -150,7 +150,7 @@ class ViewManager(QObject):
                 self._toolbar.hide()
                 self._pagination.hide()
                 self._window.centralWidget().layout().setContentsMargins(
-                    10, COLLAPSED_GAP, 10, COLLAPSED_GAP
+                    3, COLLAPSED_GAP, 3, COLLAPSED_GAP
                 )
                 self._window.centralWidget().layout().setSpacing(0)
 
@@ -177,7 +177,7 @@ class ViewManager(QObject):
                 self.pagination_opacity.setOpacity(1.0)
 
                 self._window.centralWidget().layout().setContentsMargins(
-                    10, top_margin, 10, bottom_margin
+                    3, top_margin, 3, bottom_margin
                 )
                 self._window.centralWidget().layout().setSpacing(layout_spacing)
 
