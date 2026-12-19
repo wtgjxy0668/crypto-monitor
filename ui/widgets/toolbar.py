@@ -27,8 +27,8 @@ class Toolbar(QWidget):
     def _setup_ui(self):
         """Setup toolbar UI with Fluent Design components."""
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(5, 5, 5, 5)
-        layout.setSpacing(4)
+        layout.setContentsMargins(0, 5, 0, 5)
+        layout.setSpacing(2)
 
         # Center the buttons
         layout.addStretch()

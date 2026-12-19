@@ -61,7 +61,7 @@ class AboutPage(QWidget):
             self.about_group,
         )
         self.github_card.button.clicked.connect(
-            lambda: webbrowser.open("https://github.com/shiquda/crypto-monitor")
+            lambda: webbrowser.open("https://github.com/wtgjxy0668/crypto-monitor")
         )
         self.about_group.addSettingCard(self.github_card)
 

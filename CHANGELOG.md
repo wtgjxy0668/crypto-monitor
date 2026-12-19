@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.2] - 2026-12-19
+
+### Changed
+
+- **UI**: Tightened the price cards on all four sides without changing font sizes. The window is narrower (160 to 150) and each card is shorter (67 to 53), with less padding inside the card.
+
 ## [0.5.1] - 2026-04-10
 
 ### Added

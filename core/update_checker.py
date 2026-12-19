@@ -18,7 +18,7 @@ class UpdateChecker(QThread):
     up_to_date = pyqtSignal(str)  # current_version
     check_failed = pyqtSignal(str)  # error_message
 
-    GITHUB_API_URL = "https://api.github.com/repos/shiquda/crypto-monitor/releases/latest"
+    GITHUB_API_URL = "https://api.github.com/repos/wtgjxy0668/crypto-monitor/releases/latest"
 
     def __init__(self, current_version: str, parent=None):
         super().__init__(parent)

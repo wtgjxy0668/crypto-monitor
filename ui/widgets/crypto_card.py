@@ -140,11 +140,11 @@ class CryptoCard(CardWidget):
             secondary_color = "#666666"
 
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(10, 10, 10, 10)
-        layout.setSpacing(8)
+        layout.setContentsMargins(6, 5, 6, 5)
+        layout.setSpacing(4)
 
         header_layout = QHBoxLayout()
-        header_layout.setSpacing(8)
+        header_layout.setSpacing(6)
 
         self.icon_widget = QSvgWidget()
         self.icon_widget.setFixedSize(16, 16)

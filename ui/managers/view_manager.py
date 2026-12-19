@@ -100,7 +100,7 @@ class ViewManager(QObject):
             self._last_limit = limit
 
             # Precise dimensions
-            CARD_H = 67
+            CARD_H = 53
             CARD_SPACING = 8
             content_height = (limit * CARD_H) + (max(0, limit - 1) * CARD_SPACING)
 
@@ -113,7 +113,7 @@ class ViewManager(QObject):
             COLLAPSED_GAP = 8
 
             current_geom = self._window.geometry()
-            target_w = 160
+            target_w = 150
 
             if collapsed:
                 target_h = content_height + (COLLAPSED_GAP * 2)
