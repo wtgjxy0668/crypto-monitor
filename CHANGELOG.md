@@ -2,10 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
-## [0.5.8] - 2026-12-19
+## [0.5.9] - 2026-12-19
 
 ### Fixed
-- **Build**: Fixed crypto_card module not packaged; added syntax check and archive verification to build. Supersedes 0.5.7, which had a workflow YAML error and no assets.
+- **Build**: Fixed crypto_card module not packaged; added syntax check and archive verification to build. Fixed _short_symbol indentation error that excluded crypto_card from the package. Supersedes 0.5.7/0.5.8, which had no assets.
 
 ## [0.5.6] - 2026-12-19
 
