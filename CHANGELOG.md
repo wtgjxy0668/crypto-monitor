@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.6] - 2026-12-19
+
+### Fixed
+- **Build**: Fixed startup error No module named ui.widgets.crypto_card in packaged build by adding hiddenimports.
+
+
 ## [0.5.5] - 2026-12-19
 
 ### Changed
