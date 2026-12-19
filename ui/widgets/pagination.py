@@ -130,9 +130,14 @@ class Pagination(QWidget):
         self._update_ui()
 
     def set_current_page(self, page: int):
-        """Set current page."""
-        self._current_page = max(1, min(page, self._total_pages))
+        """Set current page and notify listeners when it actually changes."""
+        new_page = max(1, min(page, self._total_pages))
+        if new_page == self._current_page:
+            self._update_ui()
+            return
+        self._current_page = new_page
         self._update_ui()
+        self.page_changed.emit(self._current_page)
 
     def current_page(self) -> int:
         """Get current page number."""

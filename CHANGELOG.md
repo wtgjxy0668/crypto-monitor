@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.3] - 2026-12-19
+
+### Fixed
+
+- **UI**: Fixed auto scroll not switching the displayed cards. The timer changed the page number but never notified the main window to refresh, so the visible pairs stayed on the first page.
+
 ## [0.5.2] - 2026-12-19
 
 ### Changed
