@@ -55,9 +55,9 @@ class CryptoCard(CardWidget):
         QTimer.singleShot(500, self._fetch_card_chart)
 
 
-        @staticmethod
-        def _short_symbol(text):
-            return text[:3] + "." if len(text) > 4 else text
+    @staticmethod
+    def _short_symbol(text):
+        return text[:3] + "." if len(text) > 4 else text
 
     def update_state(self, state):
         self.update_price(state.current_price, state.trend, state.color)

@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.11] - 2026-12-19
+
+### Fixed
+
+- **UI**: Redid the margin tightening, icon removal, short names and hover full name on the clean v0.5.4 base; fixed _short_symbol placement that caused a startup AttributeError. Build now runs a smoke test instantiating CryptoCard before packaging.
+
 ## [0.5.10] - 2026-12-19
 
 ### Fixed

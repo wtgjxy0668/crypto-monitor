@@ -57,7 +57,7 @@ jobs:
         if: matrix.os == 'windows-latest'
         run: |
           uv run python -m compileall -q main.py core ui config; if ($LASTEXITCODE -ne 0) { exit 1 }
-          .\build.ps1 -i
+          $env:QT_QPA_PLATFORM='offscreen'; uv run python -c "import sys; from PyQt6.QtWidgets import QApplication; app=QApplication(sys.argv); from ui.widgets.crypto_card import CryptoCard; assert CryptoCard('BTC-USDT').symbol_label.text()=='BTC'; assert CryptoCard('SKHYNIX-USDT').symbol_label.text()=='SKH.'; print('smoke ok')"; if ($LASTEXITCODE -ne 0) { exit 1 }; .\build.ps1 -i
           $found = uv run pyi-archive_viewer dist\crypto-monitor.exe -l -r | Select-String 'crypto_card'; if (-not $found) { exit 1 }; $found
           Move-Item dist\crypto-monitor.exe dist\${{ matrix.artifact_name_prefix }}-${{ env.VERSION }}.exe
           if (Test-Path dist\crypto-monitor-setup.exe) {
