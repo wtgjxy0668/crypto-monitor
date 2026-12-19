@@ -18,12 +18,6 @@ jobs:
           - os: windows-latest
             artifact_name_prefix: crypto-monitor-windows-x64
             asset_suffix: .exe
-          - os: ubuntu-latest
-            artifact_name_prefix: crypto-monitor-linux-x64
-            asset_suffix: ""
-          - os: macos-latest
-            artifact_name_prefix: crypto-monitor-macos-x64
-            asset_suffix: ""
 
     steps:
       - name: Checkout code
@@ -68,19 +62,6 @@ jobs:
             Move-Item dist\crypto-monitor-setup.exe dist\crypto-monitor-setup-windows-x64-${{ env.VERSION }}.exe
           }
 
-      - name: Build on Linux
-        if: matrix.os == 'ubuntu-latest'
-        run: |
-          rm -rf build dist
-          assetName="${{ matrix.artifact_name_prefix }}-${{ env.VERSION }}${{ matrix.asset_suffix }}"
-          uv run pyinstaller --onefile --windowed --name="$assetName" --add-data="assets/icons:assets/icons" --add-data="assets/sounds:assets/sounds" --add-data="i18n:i18n" main.py
-
-      - name: Build on macOS
-        if: matrix.os == 'macos-latest'
-        run: |
-          rm -rf build dist
-          assetName="${{ matrix.artifact_name_prefix }}-${{ env.VERSION }}${{ matrix.asset_suffix }}"
-          uv run pyinstaller --onefile --windowed --name="$assetName" --add-data="assets/icons:assets/icons" --add-data="assets/sounds:assets/sounds" --add-data="i18n:i18n" main.py
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
@@ -186,25 +167,12 @@ jobs:
             ### Downloads
             - Windows Installer: crypto-monitor-setup-windows-x64-${{ steps.tag.outputs.version }}.exe
             - Windows: crypto-monitor-windows-x64-${{ steps.tag.outputs.version }}.exe
-            - Linux: crypto-monitor-linux-x64-${{ steps.tag.outputs.version }}
-            - macOS: crypto-monitor-macos-x64-${{ steps.tag.outputs.version }}
 
             ### Installation
             **Windows:**
             1. Download `crypto-monitor-windows-x64-${{ steps.tag.outputs.version }}.exe`
             2. Run the installer
             3. Launch crypto-monitor from Start menu
-
-            **Linux:**
-            1. Download `crypto-monitor-linux-x64-${{ steps.tag.outputs.version }}`
-            2. Make it executable: `chmod +x crypto-monitor-linux-x64-${{ steps.tag.outputs.version }}`
-            3. Run: `./crypto-monitor-linux-x64-${{ steps.tag.outputs.version }}`
-
-            **macOS:**
-            1. Download `crypto-monitor-macos-x64-${{ steps.tag.outputs.version }}`
-            2. Make it executable: `chmod +x crypto-monitor-macos-x64-${{ steps.tag.outputs.version }}`
-            3. Run: `./crypto-monitor-macos-x64-${{ steps.tag.outputs.version }}`
-            4. If you see a security warning, go to System Preferences > Security & Privacy and allow the app
 
             For more information, visit the [project repository](https://github.com/${{ github.repository }}).
           files: |

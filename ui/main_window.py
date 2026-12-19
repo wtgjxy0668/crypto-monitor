@@ -245,7 +245,9 @@ class MainWindow(QMainWindow):
 
     def _on_display_changed(self):
         for card in self._cards.values():
-            card.refresh_style()
+            card.refresh_appearance()
+        self._view_manager.reset_state()
+        self._view_manager.adjust_window_height()
 
     def _on_display_limit_changed(self, limit: int):
         self._load_pairs()

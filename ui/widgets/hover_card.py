@@ -9,6 +9,7 @@ from PyQt6.QtWidgets import (
 )
 
 from core.i18n import _
+from config.settings import get_settings_manager
 from ui.widgets.mini_chart import MiniChart
 
 
@@ -51,12 +52,14 @@ class HoverCard(QWidget):
         self.high_label = self._create_label()
         self.low_label = self._create_label()
         self.amplitude_label = self._create_label()
+        self.change_label = self._create_label()
         self.vol_label = self._create_label()
 
         self.content_layout.addWidget(self.high_label)
         self.content_layout.addWidget(self.low_label)
         # Add amplitude between Low and Volume
         self.content_layout.addWidget(self.amplitude_label)
+        self.content_layout.addWidget(self.change_label)
         self.content_layout.addWidget(self.vol_label)
 
         # Chart Section
@@ -95,12 +98,25 @@ class HoverCard(QWidget):
         volume: str,
         quote_currency: str,
         amplitude: str = "0.00%",
+        change: str = "0.00%",
     ):
         """Update the displayed data."""
         # Use bold for keys
         self.high_label.setText(f"<b>{_('24h High')}:</b> {high}")
         self.low_label.setText(f"<b>{_('24h Low')}:</b> {low}")
         self.amplitude_label.setText(f"<b>{_('24h Amplitude')}:</b> {amplitude}")
+        self.change_label.setText(f"<b>{_('24h Change')}:</b> {change}")
+        try:
+            change_value = float(str(change).strip().rstrip('%'))
+        except ValueError:
+            change_value = 0.0
+        settings = get_settings_manager().settings
+        is_green_up = getattr(settings, "color_schema", "standard") == "standard"
+        is_positive = change_value >= 0
+        change_color = "#4CAF50" if is_positive == is_green_up else "#F44336"
+        self.change_label.setStyleSheet(
+            f"font-family: 'Microsoft YaHei', sans-serif; font-size: 11px; color: {change_color};"
+        )
         self.vol_label.setText(
             f"<b>{_('24h Vol')}:</b> {self._format_volume(volume)} {quote_currency}"
         )
@@ -138,6 +154,7 @@ class HoverCard(QWidget):
             self.low_label,
             self.vol_label,
             self.amplitude_label,
+            self.change_label,
         ]
         for w in stats_widgets:
             w.setVisible(show_stats)

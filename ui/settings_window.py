@@ -5,10 +5,13 @@ Refactored to use modular pages.
 
 import logging
 
-from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtCore import QEvent, Qt, pyqtSignal
 from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import (
+    QAbstractSpinBox,
+    QComboBox,
     QHBoxLayout,
+    QSlider,
     QLabel,
     QMainWindow,
     QStackedWidget,
@@ -63,6 +66,14 @@ class SettingsWindow(QMainWindow):
 
         self._setup_ui()
         self._load_settings()
+        for widget in self.findChildren((QComboBox, QAbstractSpinBox, QSlider)):
+            widget.installEventFilter(self)
+
+    def eventFilter(self, watched, event):
+        if event.type() == QEvent.Type.Wheel and not watched.hasFocus():
+            event.ignore()
+            return True
+        return super().eventFilter(watched, event)
 
     def _setup_ui(self):
         """Setup the settings window UI."""
@@ -223,6 +234,9 @@ class SettingsWindow(QMainWindow):
         self.appearance_page.display_card.set_color_schema(s.color_schema)
         self.appearance_page.display_card.set_dynamic_background(s.dynamic_background)
         self.appearance_page.display_card.set_display_limit(s.display_limit)
+        self.appearance_page.display_card.set_window_width(s.window_width)
+        self.appearance_page.display_card.set_price_font_size(s.price_font_size)
+        self.appearance_page.display_card.set_card_kline_period(s.card_kline_period)
         self.appearance_page.display_card.set_minimalist_view(s.minimalist_view)
         self.appearance_page.display_card.set_auto_scroll(s.auto_scroll, s.scroll_interval)
         self.appearance_page.hover_card.set_values(
@@ -260,6 +274,13 @@ class SettingsWindow(QMainWindow):
         new_schema = self.appearance_page.display_card.get_color_schema()
         new_dynamic_bg = self.appearance_page.display_card.get_dynamic_background()
         new_limit = self.appearance_page.display_card.get_display_limit()
+        new_window_width = self.appearance_page.display_card.get_window_width()
+        new_price_font_size = (
+            self.appearance_page.display_card.get_price_font_size()
+        )
+        new_card_kline_period = (
+            self.appearance_page.display_card.get_card_kline_period()
+        )
         new_mini_view = self.appearance_page.display_card.get_minimalist_view()
         new_auto_scroll, new_scroll_int = self.appearance_page.display_card.get_auto_scroll()
         new_basis = self.appearance_page.display_card.get_price_change_basis()
@@ -290,6 +311,15 @@ class SettingsWindow(QMainWindow):
         self._settings_manager.update_color_schema(new_schema)
         self._settings_manager.update_dynamic_background(new_dynamic_bg)
         self._settings_manager.update_display_limit(new_limit)
+        size_changed = (
+            s.window_width != new_window_width
+            or s.price_font_size != new_price_font_size
+            or s.card_kline_period != new_card_kline_period
+        )
+        s.window_width = new_window_width
+        s.price_font_size = new_price_font_size
+        s.card_kline_period = new_card_kline_period
+        self._settings_manager.save()
         self._settings_manager.update_minimalist_view(new_mini_view)
         self._settings_manager.update_auto_scroll(new_auto_scroll, new_scroll_int)
         self._settings_manager.update_price_change_basis(new_basis)
@@ -343,7 +373,7 @@ class SettingsWindow(QMainWindow):
             QTimer.singleShot(100, lambda: self.theme_changed.emit(new_theme))
         if source_changed:
             QTimer.singleShot(100, lambda: self.data_source_changed.emit())
-        if dynamic_bg_changed:
+        if dynamic_bg_changed or size_changed:
             QTimer.singleShot(100, lambda: self.display_changed.emit())
         if mini_view_changed:
             QTimer.singleShot(100, lambda: self.minimalist_view_changed.emit())

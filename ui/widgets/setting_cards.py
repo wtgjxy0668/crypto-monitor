@@ -573,6 +573,50 @@ class DisplaySettingCard(ExpandGroupSettingCard):
 
         layout.addWidget(limit_container)
 
+        # Window Width
+        width_container = QWidget()
+        width_layout = QHBoxLayout(width_container)
+        width_layout.setContentsMargins(0, 0, 0, 0)
+        self.window_width_label = BodyLabel(_("Window Width"))
+        self.window_width_spin = SpinBox()
+        self.window_width_spin.setRange(130, 220)
+        self.window_width_spin.setSuffix(" px")
+        self.window_width_spin.setValue(150)
+        self.window_width_spin.setFixedWidth(150)
+        width_layout.addWidget(self.window_width_label)
+        width_layout.addStretch(1)
+        width_layout.addWidget(self.window_width_spin)
+        layout.addWidget(width_container)
+
+        # Price Font Size
+        price_font_container = QWidget()
+        price_font_layout = QHBoxLayout(price_font_container)
+        price_font_layout.setContentsMargins(0, 0, 0, 0)
+        self.price_font_size_label = BodyLabel(_("Price Font Size"))
+        self.price_font_size_spin = SpinBox()
+        self.price_font_size_spin.setRange(12, 22)
+        self.price_font_size_spin.setSuffix(" px")
+        self.price_font_size_spin.setValue(16)
+        self.price_font_size_spin.setFixedWidth(150)
+        price_font_layout.addWidget(self.price_font_size_label)
+        price_font_layout.addStretch(1)
+        price_font_layout.addWidget(self.price_font_size_spin)
+        layout.addWidget(price_font_container)
+
+        # Card Mini Chart Range
+        card_range_container = QWidget()
+        card_range_layout = QHBoxLayout(card_range_container)
+        card_range_layout.setContentsMargins(0, 0, 0, 0)
+        self.card_kline_period_label = BodyLabel(_("Card Mini Chart Range"))
+        self.card_kline_period_combo = ComboBox()
+        self.card_kline_period_combo.addItems(["1h", "4h", "12h", "24h", "7d"])
+        self.card_kline_period_combo.setCurrentText("24h")
+        self.card_kline_period_combo.setFixedWidth(150)
+        card_range_layout.addWidget(self.card_kline_period_label)
+        card_range_layout.addStretch(1)
+        card_range_layout.addWidget(self.card_kline_period_combo)
+        layout.addWidget(card_range_container)
+
         # Auto Scroll
         scroll_container = QWidget()
         scroll_layout = QHBoxLayout(scroll_container)
@@ -711,6 +755,30 @@ class DisplaySettingCard(ExpandGroupSettingCard):
     def get_display_limit(self) -> int:
         """Get current display limit."""
         return self.limit_spin.value()
+
+    def set_window_width(self, width: int):
+        """Set window width."""
+        self.window_width_spin.setValue(width)
+
+    def get_window_width(self) -> int:
+        """Get window width."""
+        return self.window_width_spin.value()
+
+    def set_price_font_size(self, size: int):
+        """Set price font size."""
+        self.price_font_size_spin.setValue(size)
+
+    def get_price_font_size(self) -> int:
+        """Get price font size."""
+        return self.price_font_size_spin.value()
+
+    def set_card_kline_period(self, period: str):
+        """Set card mini chart range."""
+        self.card_kline_period_combo.setCurrentText(period)
+
+    def get_card_kline_period(self) -> str:
+        """Get card mini chart range."""
+        return self.card_kline_period_combo.currentText()
 
     def set_auto_scroll(self, enabled: bool, interval: int):
         """Set auto scroll settings."""

@@ -1,6 +1,10 @@
 {
   "(optional)": "(可选)",
   "24h Amplitude": "24h振幅",
+  "24h Change": "24h涨跌幅",
+  "Window Width": "窗口宽度",
+  "Price Font Size": "价格字号",
+  "Card Mini Chart Range": "卡片迷你图范围",
   "24h Change hits multiple of (Step %)": "每跌涨 X% 提醒一次",
   "24h Change reached": "24小时涨跌幅达到",
   "24h High": "24h最高价",

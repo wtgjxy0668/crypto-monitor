@@ -86,8 +86,29 @@ class ViewManager(QObject):
             # but we assume this is called after init.
             collapsed = is_minimalist and not self._window.geometry().contains(pos)
 
+        window_width = max(
+            130,
+            min(
+                int(getattr(self._settings_manager.settings, "window_width", 150)),
+                220,
+            ),
+        )
+        price_font_size = max(
+            12,
+            min(
+                int(getattr(self._settings_manager.settings, "price_font_size", 16)),
+                22,
+            ),
+        )
+        size_key = (window_width, price_font_size)
+
         # Skip logic with state verification
-        if self._last_collapsed == collapsed and limit == self._last_limit:
+        if (
+            self._last_collapsed == collapsed
+            and limit == self._last_limit
+            and size_key == getattr(self, "_last_size_key", None)
+        ):
+  
             # If we are expanded, ensure the toolbar hasn't drifted to hidden
             if not collapsed and self._toolbar.isHidden():
                 pass  # Continue to fix it
@@ -97,10 +118,11 @@ class ViewManager(QObject):
         self._is_adjusting_height = True
         try:
             self._last_collapsed = collapsed
+            self._last_size_key = size_key
             self._last_limit = limit
 
             # Precise dimensions
-            CARD_H = 53
+            CARD_H = 37 + price_font_size
             CARD_SPACING = 8
             content_height = (limit * CARD_H) + (max(0, limit - 1) * CARD_SPACING)
 
@@ -113,7 +135,7 @@ class ViewManager(QObject):
             COLLAPSED_GAP = 8
 
             current_geom = self._window.geometry()
-            target_w = 150
+            target_w = window_width
 
             if collapsed:
                 target_h = content_height + (COLLAPSED_GAP * 2)
@@ -166,7 +188,11 @@ class ViewManager(QObject):
                 f"Setting window state: Collapsed={collapsed}, Limit={limit}, TotalH={target_h}"
             )
 
-            if self._window.height() != int(target_h) or self._window.y() != int(new_y):
+            if (
+                self._window.height() != int(target_h)
+                or self._window.width() != target_w
+                or self._window.y() != int(new_y)
+            ):
                 self._window.setFixedSize(target_w, int(target_h))
                 self._window.move(current_geom.x(), int(new_y))
                 self._last_state_change_time = time.time()
@@ -234,3 +260,4 @@ class ViewManager(QObject):
     def reset_state(self):
         """Force reset of internal state (e.g. on settings change)."""
         self._last_collapsed = None
+        self._last_size_key = None

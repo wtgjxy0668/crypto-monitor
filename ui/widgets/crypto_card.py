@@ -16,6 +16,7 @@ from qfluentwidgets import FluentIcon as FIF
 
 from core.i18n import _
 from ui.widgets.hover_card import HoverCard
+from ui.widgets.sparkline import Sparkline
 
 logger = logging.getLogger(__name__)
 
@@ -40,6 +41,8 @@ class CryptoCard(CardWidget):
         self._hover_data = {"high": "0", "low": "0", "quote_volume": "0"}
 
         self._chart_cache = {}
+        self._card_chart_cache = {}
+        self._price_color = None
 
         self._setup_ui()
         self._load_icon()
@@ -47,6 +50,11 @@ class CryptoCard(CardWidget):
         self.hover_card = HoverCard(parent=None)
 
         self.hover_card.update_theme(self._theme_mode)
+
+        self._card_chart_timer = QTimer(self)
+        self._card_chart_timer.timeout.connect(self._fetch_card_chart)
+        self._card_chart_timer.start(60000)
+        QTimer.singleShot(500, self._fetch_card_chart)
 
     def update_state(self, state):
         self.update_price(state.current_price, state.trend, state.color)
@@ -56,6 +64,7 @@ class CryptoCard(CardWidget):
         self._hover_data["low"] = state.low_24h
         self._hover_data["quote_volume"] = state.quote_volume_24h
         self._hover_data["amplitude"] = state.amplitude_24h
+        self._hover_data["change"] = state.percentage
 
         from core.utils import get_display_name
 
@@ -121,6 +130,7 @@ class CryptoCard(CardWidget):
             volume=self._hover_data["quote_volume"],
             quote_currency=quote_currency,
             amplitude=self._hover_data.get("amplitude", "0.00%"),
+            change=self._hover_data.get("change", "0.00%"),
         )
 
     def _setup_ui(self):
@@ -166,13 +176,8 @@ class CryptoCard(CardWidget):
         )
         header_layout.addWidget(self.symbol_label)
 
-        self.percentage_label = QLabel("0.00%")
-        self.percentage_label.setStyleSheet(
-            f"font-size: 11px; color: {secondary_color};"
-        )
-        header_layout.addWidget(self.percentage_label)
-
-        header_layout.addStretch()
+        self.sparkline = Sparkline(self)
+        header_layout.addWidget(self.sparkline, 1)
 
         self.remove_btn = TransparentToolButton(FIF.DELETE, self)
         self.remove_btn.setFixedSize(20, 20)
@@ -183,7 +188,9 @@ class CryptoCard(CardWidget):
         layout.addLayout(header_layout)
 
         self.price_label = QLabel(_("Loading..."))
-        self.price_label.setStyleSheet("font-size: 16px; font-weight: 600;")
+        self.price_label.setStyleSheet(
+            f"font-size: {self._price_font_size()}px; font-weight: 600;"
+        )
         self.price_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(self.price_label)
 
@@ -413,8 +420,9 @@ class CryptoCard(CardWidget):
 
         display_text = f"{display_price} {trend}" if trend else display_price
         self.price_label.setText(display_text)
+        self._price_color = color
         self.price_label.setStyleSheet(
-            f"font-size: 16px; font-weight: 600; color: {color};"
+            f"font-size: {self._price_font_size()}px; font-weight: 600; color: {color};"
         )
 
     def set_connection_state(self, state: str):
@@ -440,6 +448,30 @@ class CryptoCard(CardWidget):
 
         self.price_label.setText(text)
         self.price_label.setStyleSheet(style)
+
+    def _price_font_size(self) -> int:
+        from config.settings import get_settings_manager
+
+        settings = get_settings_manager().settings
+        try:
+            size = int(getattr(settings, "price_font_size", 16))
+        except (TypeError, ValueError):
+            size = 16
+        return max(12, min(size, 22))
+
+    def refresh_appearance(self):
+        color = getattr(self, "_price_color", None)
+        if color:
+            self.price_label.setStyleSheet(
+                f"font-size: {self._price_font_size()}px; font-weight: 600; color: {color};"
+            )
+        else:
+            self.price_label.setStyleSheet(
+                f"font-size: {self._price_font_size()}px; font-weight: 600;"
+            )
+        self._card_chart_cache = {}
+        self._fetch_card_chart()
+        self.refresh_style()
 
     def refresh_style(self):
         from config.settings import get_settings_manager
@@ -477,33 +509,18 @@ class CryptoCard(CardWidget):
 
     def update_percentage(self, percentage: str):
         self._current_percentage = percentage
-        self.percentage_label.setText(percentage)
-
-        if percentage.startswith("+"):
-            self.percentage_label.setStyleSheet(
-                f"font-size: 11px; color: {self._color_up};"
-            )
-        elif percentage.startswith("-"):
-            self.percentage_label.setStyleSheet(
-                f"font-size: 11px; color: {self._color_down};"
-            )
-        else:
-            neutral_color = "#333333" if self._theme_mode == "light" else "#FFFFFF"
-            self.percentage_label.setStyleSheet(
-                f"font-size: 11px; color: {neutral_color};"
-            )
-
         self.refresh_style()
 
     def reset_data(self):
         self._current_percentage = "0.00%"
         self.price_label.setText(_("Loading..."))
-        self.price_label.setStyleSheet("font-size: 16px; font-weight: 600;")
-        self.percentage_label.setText("0.00%")
-        neutral_color = "#333333" if self._theme_mode == "light" else "#FFFFFF"
-        self.percentage_label.setStyleSheet(f"font-size: 11px; color: {neutral_color};")
+        self.price_label.setStyleSheet(
+            f"font-size: {self._price_font_size()}px; font-weight: 600;"
+        )
         self._hover_data = {"high": "0", "low": "0", "quote_volume": "0"}
         self._chart_cache = {}
+        self._card_chart_cache = {}
+        self.sparkline.set_data([])
         self.refresh_style()
 
     def set_edit_mode(self, enabled: bool):
@@ -553,6 +570,125 @@ class CryptoCard(CardWidget):
         menu.addAction(remove_action)
 
         menu.exec(event.globalPos())
+
+    @staticmethod
+    def _period_interval(period):
+        mapping = {
+            "1h": ("1m", 60),
+            "4h": ("5m", 48),
+            "12h": ("15m", 48),
+            "24h": ("30m", 48),
+            "7d": ("4h", 42),
+        }
+        return mapping.get(str(period).lower(), ("30m", 48))
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self._fetch_card_chart()
+
+    def _fetch_card_chart(self):
+        if not self.isVisible():
+            return
+
+        import time
+
+        from PyQt6.QtCore import QObject, QRunnable, QThreadPool, pyqtSignal
+
+        from config.settings import get_settings_manager
+
+        settings = get_settings_manager().settings
+        period = getattr(settings, "card_kline_period", "24h")
+        source = getattr(settings, "data_source", "")
+        cache = self._card_chart_cache or {}
+        ttl = getattr(settings, "chart_cache_ttl", 300)
+        if (
+            cache.get("data")
+            and cache.get("period") == period
+            and cache.get("source") == source
+            and time.time() - cache.get("timestamp", 0) < ttl
+        ):
+            self.sparkline.set_data(cache["data"])
+            return
+
+        interval, limit = self._period_interval(period)
+
+        class CardWorkerSignals(QObject):
+            data_ready = pyqtSignal(list)
+
+        class CardKlineRunnable(QRunnable):
+            def __init__(self, exchange_name, pair):
+                super().__init__()
+                self.signals = CardWorkerSignals()
+                self.exchange_name = exchange_name
+                self.pair = pair
+
+            def _create_source_client(self):
+                source = (self.exchange_name or "").upper()
+
+                if source in {
+                    "BINANCE",
+                    "BINANCE_MARK",
+                    "GATE",
+                    "GATE_MARK",
+                    "OKX",
+                    "OKX_MARK",
+                }:
+                    from core.unified_client import UnifiedExchangeClient
+
+                    return UnifiedExchangeClient(source, None)
+
+                from core.exchange_factory import ExchangeFactory
+
+                return ExchangeFactory.create_client(None)
+
+            def run(self):
+                client = None
+                try:
+                    client = self._create_source_client()
+                    klines = client.fetch_klines(self.pair, interval, limit)
+                    if not klines:
+                        self.signals.data_ready.emit([])
+                    else:
+                        self.signals.data_ready.emit(
+                            [float(k["close"]) for k in klines]
+                        )
+                except Exception:
+                    self.signals.data_ready.emit([])
+                finally:
+                    if client:
+                        try:
+                            if hasattr(client, "close"):
+                                client.close()
+                            if hasattr(client, "stop"):
+                                client.stop()
+                        except Exception:
+                            pass
+
+        runnable = CardKlineRunnable(source, self.pair)
+        runnable.signals.data_ready.connect(
+            lambda data, p=period, s=source: self._on_card_chart_data(data, p, s)
+        )
+        QThreadPool.globalInstance().start(runnable)
+
+    def _on_card_chart_data(self, data, period, source):
+        import time
+
+        from config.settings import get_settings_manager
+
+        if not data:
+            return
+        settings = get_settings_manager().settings
+        if getattr(settings, "card_kline_period", "24h") != period:
+            return
+        if getattr(settings, "data_source", "") != source:
+            return
+        self._card_chart_cache = {
+            "timestamp": time.time(),
+            "data": data,
+            "period": period,
+            "source": source,
+        }
+        self.sparkline.set_data(data)
 
     def _fetch_history_data(self):
         import time
@@ -626,21 +762,7 @@ class CryptoCard(CardWidget):
                     interval = "30m"
                     limit = 48
 
-                    if period_setting == "1h":
-                        interval = "1m"
-                        limit = 60
-                    elif period_setting == "4h":
-                        interval = "5m"
-                        limit = 48
-                    elif period_setting == "12h":
-                        interval = "15m"
-                        limit = 48
-                    elif period_setting == "24h":
-                        interval = "30m"
-                        limit = 48
-                    elif period_setting == "7d":
-                        interval = "4h"
-                        limit = 42
+                    interval, limit = CryptoCard._period_interval(period_setting)
 
                     klines = client.fetch_klines(self.pair, interval, limit)
 

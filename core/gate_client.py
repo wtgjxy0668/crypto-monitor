@@ -332,7 +332,7 @@ class GateWebSocketWorker(BaseWebSocketWorker):
                             if str(ticker.get("low_24h", "0")) not in {"", "0", "0.0"}
                             else self._daily_low_prices.get(gate_pair, "0")
                         ),
-                        quote_volume_24h=str(ticker.get("quote_volume", "0")),
+                        quote_volume_24h=str(ticker.get("volume_24h_quote") or ticker.get("quote_volume", "0")),
                     ),
                 )
 

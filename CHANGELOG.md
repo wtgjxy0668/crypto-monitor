@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.4] - 2026-12-19
+
+### Added
+
+- **UI**: Hover card now shows the 24h change.
+- **UI**: Price cards show a mini sparkline in the header instead of the percentage label, with a separately configurable card mini chart range.
+- **Settings**: Added window width and price font size settings.
+
+### Fixed
+
+- **Gate**: Fixed futures quote volume always showing 0.
+- **Settings**: Fixed mouse wheel being captured by combo boxes, spin boxes, and sliders on the settings page.
+
+### Changed
+
+- **Build**: Release builds now only include Windows.
+
 ## [0.5.3] - 2026-12-19
 
 ### Fixed

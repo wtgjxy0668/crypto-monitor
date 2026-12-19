@@ -125,7 +125,10 @@ class AppSettings:
     dynamic_background: bool = (
         True  # Enable dynamic background color based on price change
     )
-    kline_period: str = "24h"  # "1h", "4h", "12h", "24h", "7d"
+    kline_period: str = "24h"
+    card_kline_period: str = "24h"
+    window_width: int = 150
+    price_font_size: int = 16
     chart_cache_ttl: int = 60  # Mini chart cache duration in seconds (default 1 minute)
     hover_enabled: bool = True  # Master toggle for hover card
     hover_show_stats: bool = True  # Toggle for statistics in hover card
@@ -244,6 +247,9 @@ class SettingsManager:
                     "color_schema",
                     "dynamic_background",
                     "kline_period",
+                "card_kline_period",
+                "window_width",
+                "price_font_size",
                     "chart_cache_ttl",
                     "hover_enabled",
                     "hover_show_stats",
@@ -568,6 +574,9 @@ class SettingsManager:
             "color_schema",
             "dynamic_background",
             "kline_period",
+                "card_kline_period",
+                "window_width",
+                "price_font_size",
             "chart_cache_ttl",
             "hover_enabled",
             "hover_show_stats",
