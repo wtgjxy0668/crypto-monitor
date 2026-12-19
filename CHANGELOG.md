@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.7] - 2026-12-19
+
+### Fixed
+- **Build**: Fixed crypto_card module not packaged; added syntax check and archive verification to build.
+
 ## [0.5.6] - 2026-12-19
 
 ### Fixed
