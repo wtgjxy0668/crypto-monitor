@@ -21,6 +21,16 @@ from ui.widgets.sparkline import Sparkline
 logger = logging.getLogger(__name__)
 
 
+def clamp_hover_position(x, y, width, height, available):
+    # available is a QRect-like object from screen.availableGeometry(),
+    # which already excludes the taskbar. Right/bottom overflow moves
+    # the card left/up; left/top overflow moves it right/down. If the
+    # card is larger than the available area, pin it to left/top.
+    x = max(available.left(), min(x, available.right() - width))
+    y = max(available.top(), min(y, available.bottom() - height))
+    return x, y
+
+
 class CryptoCard(CardWidget):
     ticker_updated = pyqtSignal(str, object)
     double_clicked = pyqtSignal(str)
@@ -93,7 +103,10 @@ class CryptoCard(CardWidget):
 
         global_pos = self.mapToGlobal(self.rect().topRight())
 
-        x = global_pos.x() + 5
+        # adjustSize first so real width/height are known for clamping
+        self.hover_card.adjustSize()
+        x_right = global_pos.x() + 5
+        x = x_right
         y = global_pos.y()
 
         screen = self.screen()
@@ -106,6 +119,16 @@ class CryptoCard(CardWidget):
                     - 5
                 )
 
+        # Left side overflow flips back to the right side.
+        if screen and x < screen_geom.left():
+            x = x_right
+        # Final clamp on all four sides within the available area
+        # (availableGeometry already excludes the taskbar), so the
+        # hover card is never cut off at any screen edge.
+        if screen:
+            x, y = clamp_hover_position(
+                x, y, self.hover_card.width(), self.hover_card.height(), screen_geom
+            )
         self.hover_card.move(x, y)
         self.hover_card.show()
 

@@ -57,7 +57,7 @@ jobs:
         if: matrix.os == 'windows-latest'
         run: |
           uv run python -m compileall -q main.py core ui config; if ($LASTEXITCODE -ne 0) { exit 1 }
-          $env:QT_QPA_PLATFORM='offscreen'; uv run python -c "import sys; from PyQt6.QtWidgets import QApplication; app=QApplication(sys.argv); from ui.widgets.crypto_card import CryptoCard; assert CryptoCard('BTC-USDT').symbol_label.text()=='BTC'; assert CryptoCard('SKHYNIX-USDT').symbol_label.text()=='SKH.'; print('smoke ok')"; if ($LASTEXITCODE -ne 0) { exit 1 }; .\build.ps1 -i
+          $env:QT_QPA_PLATFORM='offscreen'; uv run python -c "import sys; from PyQt6.QtWidgets import QApplication; app=QApplication(sys.argv); from ui.widgets.crypto_card import CryptoCard, clamp_hover_position; from PyQt6.QtCore import QRect; assert CryptoCard('BTC-USDT').symbol_label.text()=='BTC'; assert CryptoCard('SKHYNIX-USDT').symbol_label.text()=='SKH.'; assert clamp_hover_position(1900, 1000, 200, 300, QRect(0, 0, 1920, 1040)) == (1719, 739); assert clamp_hover_position(-50, -20, 200, 300, QRect(0, 0, 1920, 1040)) == (0, 0); assert clamp_hover_position(100, 100, 200, 300, QRect(0, 0, 1920, 1040)) == (100, 100); print('smoke ok')"; if ($LASTEXITCODE -ne 0) { exit 1 }; .\build.ps1 -i
           $found = uv run pyi-archive_viewer dist\crypto-monitor.exe -l -r | Select-String 'crypto_card'; if (-not $found) { exit 1 }; $found
           Move-Item dist\crypto-monitor.exe dist\${{ matrix.artifact_name_prefix }}-${{ env.VERSION }}.exe
           if (Test-Path dist\crypto-monitor-setup.exe) {

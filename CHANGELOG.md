@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.12] - 2026-12-20
+
+### Fixed
+
+- **UI**: Fixed the hover statistics card being cut off near the screen edges (including by the taskbar at the bottom); it now flips and clamps within the available screen area on all four sides so it is always fully visible.
+
 ## [0.5.11] - 2026-12-19
 
 ### Fixed
