@@ -53,6 +53,8 @@ class CryptoCard(CardWidget):
         self._chart_cache = {}
         self._card_chart_cache = {}
         self._price_color = None
+        self._last_price_text = None
+        self._last_price_color = None
 
         self._setup_ui()
         self.hover_card = HoverCard(parent=None)
@@ -434,12 +436,20 @@ class CryptoCard(CardWidget):
         display_text = f"{display_price} {trend}" if trend else display_price
         self.price_label.setText(display_text)
         self._price_color = color
+        self._last_price_text = display_text
+        self._last_price_color = color
         self.price_label.setStyleSheet(
             f"font-size: {self._price_font_size()}px; font-weight: 600; color: {color};"
         )
 
     def set_connection_state(self, state: str):
         if state == "connected":
+            if self._last_price_text:
+                self.price_label.setText(self._last_price_text)
+                if self._last_price_color:
+                    self.price_label.setStyleSheet(
+                        f"font-size: {self._price_font_size()}px; font-weight: 600; color: {self._last_price_color};"
+                    )
             return
 
         display_color = "#333333" if self._theme_mode == "light" else "#FFFFFF"

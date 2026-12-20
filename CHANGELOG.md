@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.13] - 2026-12-20
+
+### Fixed
+
+- **Connection**: Fixed cards occasionally staying on "Connecting..." after a reconnect; the heartbeat timer now resets on reconnect, and the last price display is restored when the connection recovers.
+
 ## [0.5.12] - 2026-12-20
 
 ### Fixed
