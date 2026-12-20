@@ -31,8 +31,7 @@ class ProxySettingCard(ExpandGroupSettingCard):
 
     test_requested = pyqtSignal()  # Emitted when test connection is requested
 
-    def __init__(self, parent: QWidget | None = None, show_display_mode=True):
-        self._show_display_mode = show_display_mode
+    def __init__(self, parent: QWidget | None = None):
         super().__init__(
             FluentIcon.WIFI,
             _("Proxy Configuration"),
@@ -507,7 +506,8 @@ class DisplaySettingCard(ExpandGroupSettingCard):
         str
     )  # Emitted when price change basis changes
 
-    def __init__(self, parent: QWidget | None = None):
+    def __init__(self, parent: QWidget | None = None, show_display_mode=True):
+        self._show_display_mode = show_display_mode
         super().__init__(
             FluentIcon.PALETTE,
             _("Display Settings"),

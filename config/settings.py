@@ -210,6 +210,28 @@ class AppSettings:
         self.display_mode = "minimal" if mode == "minimal" else "normal"
         self.apply_active_display()
 
+    @staticmethod
+    def _sanitize_mode_display(cfg):
+        # Old/corrupt settings.json values must not crash the settings UI:
+        # any field whose type does not match the default falls back to it.
+        defaults = ModeDisplayConfig()
+        for name in MODE_DISPLAY_FIELDS:
+            value = getattr(cfg, name, None)
+            default = getattr(defaults, name)
+            if isinstance(default, bool):
+                valid = isinstance(value, bool)
+            elif isinstance(default, int):
+                valid = isinstance(value, int) and not isinstance(value, bool)
+            elif isinstance(default, float):
+                valid = isinstance(value, (int, float)) and not isinstance(value, bool)
+                if valid:
+                    value = float(value)
+            elif isinstance(default, str):
+                valid = isinstance(value, str)
+            else:
+                valid = isinstance(value, type(default))
+            setattr(cfg, name, value if valid else default)
+
     def load_mode_display(self, normal_raw, minimal_raw):
         has_normal = isinstance(normal_raw, dict)
         has_minimal = isinstance(minimal_raw, dict)
@@ -225,20 +247,32 @@ class AppSettings:
             self.minimal_display = ModeDisplayConfig(**asdict(self.normal_display))
         if has_minimal and not has_normal:
             self.normal_display = ModeDisplayConfig(**asdict(self.minimal_display))
-        if has_normal or has_minimal:
-            self.apply_active_display()
+        for cfg in (self.normal_display, self.minimal_display):
+            self._sanitize_mode_display(cfg)
+        self.apply_active_display()
 
 
     def ensure_mode_display(self, has_normal=False, has_minimal=False):
+        if not isinstance(self.normal_display, ModeDisplayConfig):
+            self.normal_display = ModeDisplayConfig()
+            has_normal = False
+        if not isinstance(self.minimal_display, ModeDisplayConfig):
+            self.minimal_display = ModeDisplayConfig()
+            has_minimal = False
         if not has_normal and not has_minimal:
             for cfg in (self.normal_display, self.minimal_display):
                 for name in MODE_DISPLAY_FIELDS:
                     setattr(cfg, name, getattr(self, name))
+            for cfg in (self.normal_display, self.minimal_display):
+                self._sanitize_mode_display(cfg)
+            self.apply_active_display()
             return
         if has_normal and not has_minimal:
             self.minimal_display = ModeDisplayConfig(**asdict(self.normal_display))
         if has_minimal and not has_normal:
             self.normal_display = ModeDisplayConfig(**asdict(self.minimal_display))
+        for cfg in (self.normal_display, self.minimal_display):
+            self._sanitize_mode_display(cfg)
         self.apply_active_display()
 
 

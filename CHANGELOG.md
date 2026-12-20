@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.16] - 2026-12-20
+
+### Fixed
+
+- **UI**: Fixed a crash when opening Settings: the show_display_mode parameter had been added to ProxySettingCard instead of DisplaySettingCard, so building the Appearance page raised TypeError. Old settings.json files without normal_display/minimal_display, or with fields of the wrong type, now fall back to defaults instead of crashing. The release smoke test now instantiates and shows the real SettingsWindow (offscreen) before packaging.
+
 ## [0.5.15] - 2026-12-20
 
 ### Changed
