@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.17] - 2026-12-20
+
+### Fixed
+
+- **UI**: Fixed the Display Mode options not showing in Appearance settings: the card put its options into a new layout on a view that already had one, so expanding it showed nothing. Normal Mode and Minimal Mode are now two always-visible selectable boxes side by side, with the current mode highlighted; saving applies the switch. The release smoke test now asserts both boxes exist, are visible, and switch the selected mode when clicked.
+
 ## [0.5.16] - 2026-12-20
 
 ### Fixed

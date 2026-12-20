@@ -4,7 +4,7 @@ Uses QFluentWidgets components for a modern Fluent Design interface.
 """
 
 from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtWidgets import QHBoxLayout, QListWidgetItem, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QButtonGroup, QHBoxLayout, QListWidgetItem, QPushButton, QVBoxLayout, QWidget
 from qfluentwidgets import (
     BodyLabel,
     ComboBox,
@@ -14,6 +14,7 @@ from qfluentwidgets import (
     InfoBarPosition,
     PrimaryPushButton,
     PushButton,
+    SettingCard,
     SpinBox,
     SwitchButton,
     ToolButton,
@@ -443,48 +444,74 @@ class LanguageSettingCard(ExpandGroupSettingCard):
             self.lang_combo.setCurrentText("English (US)")
 
 
-class DisplayModeSettingCard(ExpandGroupSettingCard):
-    display_mode_changed = pyqtSignal(str)
+class DisplayModeSettingCard(SettingCard):
+    """Display mode card with two always-visible selectable boxes.
 
-    def __init__(self, parent=None):
+    This used to be an ExpandGroupSettingCard whose options were put
+    into a new QVBoxLayout(self.view). self.view already has a layout,
+    so Qt discarded the new one, the container was never added with
+    addGroupWidget(), and expanding the card showed nothing. The
+    Normal/Minimal boxes are now added directly to the card layout,
+    side by side, with no expand area and no dropdown.
+    """
+
+    display_mode_changed = pyqtSignal(str)  # Emitted when display mode changes
+
+    def __init__(self, parent: QWidget | None = None):
         super().__init__(
             FluentIcon.VIEW,
             _("Display Mode"),
             _("Choose normal or minimal display"),
             parent,
         )
-        self._setup_ui()
+        self.modes = {_("Normal Mode"): "normal", _("Minimal Mode"): "minimal"}
+        self.normal_button = self._make_mode_button(_("Normal Mode"), "normalModeButton")
+        self.minimal_button = self._make_mode_button(_("Minimal Mode"), "minimalModeButton")
+        self.mode_group = QButtonGroup(self)
+        self.mode_group.setExclusive(True)
+        self.mode_group.addButton(self.normal_button, 0)
+        self.mode_group.addButton(self.minimal_button, 1)
+        self.mode_layout = QHBoxLayout()
+        self.mode_layout.setSpacing(12)
+        self.mode_layout.setContentsMargins(0, 0, 0, 0)
+        self.mode_layout.addWidget(self.normal_button)
+        self.mode_layout.addWidget(self.minimal_button)
+        container = QWidget(self)
+        container.setLayout(self.mode_layout)
+        self.hBoxLayout.addWidget(container, 0, Qt.AlignmentFlag.AlignRight)
+        self.hBoxLayout.addSpacing(16)
+        self.normal_button.setChecked(True)
+        self.mode_group.idToggled.connect(self._on_mode_toggled)
 
-    def _setup_ui(self):
-        layout = QVBoxLayout(self.view)
-        layout.setContentsMargins(20, 10, 20, 10)
-        layout.setSpacing(12)
-        container = QWidget()
-        row = QHBoxLayout(container)
-        row.setContentsMargins(0, 0, 0, 0)
-        self.mode_label = BodyLabel(_("Display Mode"))
-        self.mode_combo = ComboBox()
-        self.modes = {_("Normal"): "normal", _("Minimal"): "minimal"}
-        self.mode_combo.addItems(list(self.modes.keys()))
-        self.mode_combo.currentTextChanged.connect(self._on_changed)
-        row.addWidget(self.mode_label)
-        row.addStretch(1)
-        row.addWidget(self.mode_combo)
-        layout.addWidget(container)
+    @staticmethod
+    def _make_mode_button(text: str, object_name: str) -> QPushButton:
+        button = QPushButton(text)
+        button.setObjectName(object_name)
+        button.setCheckable(True)
+        button.setCursor(Qt.CursorShape.PointingHandCursor)
+        button.setMinimumSize(120, 52)
+        button.setStyleSheet(
+            "QPushButton { border: 1px solid rgba(128, 128, 128, 0.55);"
+            " border-radius: 8px; background: transparent;"
+            " color: palette(text); padding: 10px 18px; font-size: 14px; }"
+            "QPushButton:hover { border-color: #0078d4; }"
+            "QPushButton:checked { border: 2px solid #0078d4;"
+            " background: rgba(0, 120, 212, 0.18); font-weight: bold; }"
+        )
+        return button
 
-    def _on_changed(self, text):
-        self.display_mode_changed.emit(self.modes.get(text, "normal"))
+    def _on_mode_toggled(self, button_id: int, checked: bool):
+        if checked:
+            self.display_mode_changed.emit("minimal" if button_id == 1 else "normal")
 
-    def set_display_mode(self, mode):
-        for label, value in self.modes.items():
-            if value == mode:
-                self.mode_combo.blockSignals(True)
-                self.mode_combo.setCurrentText(label)
-                self.mode_combo.blockSignals(False)
-                break
+    def set_display_mode(self, mode: str):
+        button = self.minimal_button if mode == "minimal" else self.normal_button
+        self.mode_group.blockSignals(True)
+        button.setChecked(True)
+        self.mode_group.blockSignals(False)
 
-    def get_display_mode(self):
-        return self.modes.get(self.mode_combo.currentText(), "normal")
+    def get_display_mode(self) -> str:
+        return "minimal" if self.minimal_button.isChecked() else "normal"
 
 
 class DisplaySettingCard(ExpandGroupSettingCard):
