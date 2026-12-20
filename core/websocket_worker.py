@@ -143,7 +143,7 @@ class BaseWebSocketWorker(QThread):
                 )
 
                 await self._connect_and_subscribe()
-                 self._last_message_time = time.time()
+                self._last_message_time = time.time()
                 # If we reach here, connection was successful
                 self._reconnect_strategy.reset()
                 self._update_connection_state(ConnectionState.CONNECTED, "Connected")
