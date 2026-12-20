@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.15] - 2026-12-20
+
+### Changed
+
+- **UI**: Normal and Minimal modes now have separate settings blocks in Appearance, each with its own complete set of display settings (window width, price font size, card/statistics mini-chart ranges, hover statistics mini-chart and the other display options), saved independently and applied according to the active mode.
+
 ## [0.5.14] - 2026-12-20
 
 ### Added

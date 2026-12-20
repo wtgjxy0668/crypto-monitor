@@ -106,6 +106,36 @@ class PriceAlert:
         )
 
 
+MODE_DISPLAY_FIELDS = (
+    "color_schema", "dynamic_background", "kline_period",
+    "card_kline_period", "window_width", "price_font_size",
+    "chart_cache_ttl", "hover_enabled", "hover_show_stats",
+    "hover_show_chart", "display_limit", "auto_scroll",
+    "scroll_interval", "minimalist_view", "price_change_basis",
+)
+
+
+@dataclass
+class ModeDisplayConfig:
+    # Display settings owned by one display mode.
+
+    color_schema: str = "standard"
+    dynamic_background: bool = True
+    kline_period: str = "24h"
+    card_kline_period: str = "24h"
+    window_width: int = 150
+    price_font_size: int = 16
+    chart_cache_ttl: int = 60
+    hover_enabled: bool = True
+    hover_show_stats: bool = True
+    hover_show_chart: bool = True
+    display_limit: int = 3
+    auto_scroll: bool = False
+    scroll_interval: int = 30
+    minimalist_view: bool = False
+    price_change_basis: str = "24h_rolling"
+
+
 @dataclass
 class AppSettings:
     """Application settings."""
@@ -138,7 +168,9 @@ class AppSettings:
     auto_scroll: bool = False  # Auto-cycle pages
     scroll_interval: int = 30  # Auto-scroll interval in seconds
     minimalist_view: bool = False
-    display_mode: str = "normal"  # "normal" or "minimal" card layout
+    display_mode: str = "normal"
+    normal_display: ModeDisplayConfig = field(default_factory=ModeDisplayConfig)
+    minimal_display: ModeDisplayConfig = field(default_factory=ModeDisplayConfig)  # "normal" or "minimal" card layout
     crypto_pairs: list = field(default_factory=lambda: ["BTC-USDT", "ETH-USDT"])
     proxy: ProxyConfig = field(default_factory=ProxyConfig)
     window_x: int = 100
@@ -158,6 +190,56 @@ class AppSettings:
     # V2.2.0 features
     alerts: list[PriceAlert] = field(default_factory=list)
     sound_mode: str = "system"  # "off", "system", "chime"
+
+
+    def mode_display(self, mode=None):
+        chosen = mode or self.display_mode
+        return self.minimal_display if chosen == "minimal" else self.normal_display
+
+    def sync_active_display(self):
+        cfg = self.mode_display()
+        for name in MODE_DISPLAY_FIELDS:
+            setattr(cfg, name, getattr(self, name))
+
+    def apply_active_display(self):
+        cfg = self.mode_display()
+        for name in MODE_DISPLAY_FIELDS:
+            setattr(self, name, getattr(cfg, name))
+
+    def set_display_mode(self, mode):
+        self.display_mode = "minimal" if mode == "minimal" else "normal"
+        self.apply_active_display()
+
+    def load_mode_display(self, normal_raw, minimal_raw):
+        has_normal = isinstance(normal_raw, dict)
+        has_minimal = isinstance(minimal_raw, dict)
+        for cfg in (self.normal_display, self.minimal_display):
+            for name in MODE_DISPLAY_FIELDS:
+                setattr(cfg, name, getattr(self, name))
+        for cfg, raw in ((self.normal_display, normal_raw), (self.minimal_display, minimal_raw)):
+            if isinstance(raw, dict):
+                for name in MODE_DISPLAY_FIELDS:
+                    if name in raw:
+                        setattr(cfg, name, raw[name])
+        if has_normal and not has_minimal:
+            self.minimal_display = ModeDisplayConfig(**asdict(self.normal_display))
+        if has_minimal and not has_normal:
+            self.normal_display = ModeDisplayConfig(**asdict(self.minimal_display))
+        if has_normal or has_minimal:
+            self.apply_active_display()
+
+
+    def ensure_mode_display(self, has_normal=False, has_minimal=False):
+        if not has_normal and not has_minimal:
+            for cfg in (self.normal_display, self.minimal_display):
+                for name in MODE_DISPLAY_FIELDS:
+                    setattr(cfg, name, getattr(self, name))
+            return
+        if has_normal and not has_minimal:
+            self.minimal_display = ModeDisplayConfig(**asdict(self.normal_display))
+        if has_minimal and not has_normal:
+            self.normal_display = ModeDisplayConfig(**asdict(self.minimal_display))
+        self.apply_active_display()
 
 
 class SettingsManager:
@@ -274,12 +356,18 @@ class SettingsManager:
                     "language",
                     "price_change_basis",
                     "sound_mode",
+                "normal_display", "minimal_display", "display_mode",
+                "window_width", "price_font_size", "card_kline_period",
                 }
+                normal_raw = data.get("normal_display")
+                minimal_raw = data.get("minimal_display")
                 filtered_data = {
                     k: v for k, v in data.items() if k in recognized_fields
                 }
 
                 # Create settings with all configs
+                filtered_data.pop("normal_display", None)
+                filtered_data.pop("minimal_display", None)
                 self.settings = AppSettings(
                     proxy=proxy_config,
                     compact_mode=compact_mode_config,
@@ -287,6 +375,7 @@ class SettingsManager:
                     alerts=alerts_list,
                     **filtered_data,
                 )
+                self.settings.load_mode_display(normal_raw, minimal_raw)
             except (json.JSONDecodeError, TypeError, KeyError) as e:
                 logger.error(f"Error loading settings: {e}")
                 logger.warning("   Resetting to default settings")
@@ -299,6 +388,7 @@ class SettingsManager:
 
     def save(self) -> None:
         """Save settings to file."""
+        self.settings.sync_active_display()
         data = asdict(self.settings)
 
         with open(self.config_file, "w", encoding="utf-8") as f:
@@ -399,7 +489,7 @@ class SettingsManager:
 
     def update_display_mode(self, mode: str) -> None:
         """Update display mode setting (normal/minimal)."""
-        self.settings.display_mode = mode if mode in ("normal", "minimal") else "normal"
+        self.settings.set_display_mode(mode)
         self.save()
 
     def update_language(self, language: str) -> None:
@@ -530,6 +620,7 @@ class SettingsManager:
 
     def export_to_file(self, filepath: str) -> None:
         """Export settings to a specific file."""
+        self.settings.sync_active_display()
         data = asdict(self.settings)
         with open(filepath, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
@@ -606,10 +697,16 @@ class SettingsManager:
             "language",
             "price_change_basis",
             "sound_mode",
+                "normal_display", "minimal_display", "display_mode",
+                "window_width", "price_font_size", "card_kline_period",
         }
         filtered_data = {k: v for k, v in data.items() if k in recognized_fields}
 
         # Create new settings object
+        normal_raw = data.get("normal_display")
+        minimal_raw = data.get("minimal_display")
+        filtered_data.pop("normal_display", None)
+        filtered_data.pop("minimal_display", None)
         new_settings = AppSettings(
             proxy=proxy_config,
             compact_mode=compact_mode_config,
@@ -619,6 +716,7 @@ class SettingsManager:
         )
 
         # Upon successful parse, update current settings and save
+        new_settings.load_mode_display(normal_raw, minimal_raw)
         self.settings = new_settings
         self.save()
 

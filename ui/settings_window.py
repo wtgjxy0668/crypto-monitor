@@ -224,30 +224,64 @@ class SettingsWindow(QMainWindow):
         for i, btn in enumerate(self.nav_btns):
             btn.set_selected(i == index)
 
+    def _load_mode_cards(self, display_card, hover_card, cfg):
+        display_card.set_color_schema(cfg.color_schema)
+        display_card.set_dynamic_background(cfg.dynamic_background)
+        display_card.set_display_limit(cfg.display_limit)
+        display_card.set_window_width(cfg.window_width)
+        display_card.set_price_font_size(cfg.price_font_size)
+        display_card.set_card_kline_period(cfg.card_kline_period)
+        display_card.set_auto_scroll(cfg.auto_scroll, cfg.scroll_interval)
+        display_card.set_minimalist_view(cfg.minimalist_view)
+        display_card.set_price_change_basis(cfg.price_change_basis)
+        hover_card.set_values(
+            cfg.hover_enabled,
+            cfg.hover_show_stats,
+            cfg.hover_show_chart,
+            cfg.kline_period,
+            cfg.chart_cache_ttl,
+        )
+
+    def _read_mode_cards(self, display_card, hover_card):
+        hover = hover_card.get_values()
+        auto_scroll, scroll_interval = display_card.get_auto_scroll()
+        return {
+            "color_schema": display_card.get_color_schema(),
+            "dynamic_background": display_card.get_dynamic_background(),
+            "display_limit": display_card.get_display_limit(),
+            "window_width": display_card.get_window_width(),
+            "price_font_size": display_card.get_price_font_size(),
+            "card_kline_period": display_card.get_card_kline_period(),
+            "auto_scroll": auto_scroll,
+            "scroll_interval": scroll_interval,
+            "minimalist_view": display_card.get_minimalist_view(),
+            "price_change_basis": display_card.get_price_change_basis(),
+            "hover_enabled": hover["enabled"],
+            "hover_show_stats": hover["show_stats"],
+            "hover_show_chart": hover["show_chart"],
+            "kline_period": hover["period"],
+            "chart_cache_ttl": hover["cache_ttl"],
+        }
+
+
     def _load_settings(self):
         """Load settings into pages."""
         s = self._settings_manager.settings
 
         # Appearance Page
+        self.appearance_page.display_mode_card.set_display_mode(s.display_mode)
         self.appearance_page.theme_card.set_theme_mode(s.theme_mode)
         self.appearance_page.language_card.set_language(s.language)
-        self.appearance_page.display_card.set_color_schema(s.color_schema)
-        self.appearance_page.display_card.set_dynamic_background(s.dynamic_background)
-        self.appearance_page.display_card.set_display_limit(s.display_limit)
-        self.appearance_page.display_card.set_window_width(s.window_width)
-        self.appearance_page.display_card.set_price_font_size(s.price_font_size)
-        self.appearance_page.display_card.set_card_kline_period(s.card_kline_period)
-        self.appearance_page.display_card.set_minimalist_view(s.minimalist_view)
-        self.appearance_page.display_card.set_display_mode(getattr(s, "display_mode", "normal"))
-        self.appearance_page.display_card.set_auto_scroll(s.auto_scroll, s.scroll_interval)
-        self.appearance_page.hover_card.set_values(
-            s.hover_enabled,
-            s.hover_show_stats,
-            s.hover_show_chart,
-            s.kline_period,
-            s.chart_cache_ttl,
+        self._load_mode_cards(
+            self.appearance_page.normal_display_card,
+            self.appearance_page.normal_hover_card,
+            s.normal_display,
         )
-        self.appearance_page.display_card.set_price_change_basis(s.price_change_basis)
+        self._load_mode_cards(
+            self.appearance_page.minimal_display_card,
+            self.appearance_page.minimal_hover_card,
+            s.minimal_display,
+        )
 
         # Proxy Page
         self.proxy_page.set_data_source(s.data_source)
@@ -272,21 +306,33 @@ class SettingsWindow(QMainWindow):
         # --- Appearance ---
         new_theme = self.appearance_page.theme_card.get_theme_mode()
         new_lang = self.appearance_page.language_card.get_language()
-        new_schema = self.appearance_page.display_card.get_color_schema()
-        new_dynamic_bg = self.appearance_page.display_card.get_dynamic_background()
-        new_limit = self.appearance_page.display_card.get_display_limit()
-        new_window_width = self.appearance_page.display_card.get_window_width()
-        new_price_font_size = (
-            self.appearance_page.display_card.get_price_font_size()
+        new_display_mode = self.appearance_page.display_mode_card.get_display_mode()
+        normal_values = self._read_mode_cards(
+            self.appearance_page.normal_display_card,
+            self.appearance_page.normal_hover_card,
         )
-        new_card_kline_period = (
-            self.appearance_page.display_card.get_card_kline_period()
+        minimal_values = self._read_mode_cards(
+            self.appearance_page.minimal_display_card,
+            self.appearance_page.minimal_hover_card,
         )
-        new_mini_view = self.appearance_page.display_card.get_minimalist_view()
-        new_display_mode = self.appearance_page.display_card.get_display_mode()
-        new_auto_scroll, new_scroll_int = self.appearance_page.display_card.get_auto_scroll()
-        new_basis = self.appearance_page.display_card.get_price_change_basis()
-        hover_vals = self.appearance_page.hover_card.get_values()
+        active_values = minimal_values if new_display_mode == "minimal" else normal_values
+        new_scheme = active_values["color_schema"]
+        new_dynamic_bg = active_values["dynamic_background"]
+        new_limit = active_values["display_limit"]
+        new_mini_view = active_values["minimalist_view"]
+        new_auto_scroll = active_values["auto_scroll"]
+        new_scroll_int = active_values["scroll_interval"]
+        new_basis = active_values["price_change_basis"]
+        new_window_width = active_values["window_width"]
+        new_price_font_size = active_values["price_font_size"]
+        new_card_kline_period = active_values["card_kline_period"]
+        hover_vals = {
+            "enabled": active_values["hover_enabled"],
+            "show_stats": active_values["hover_show_stats"],
+            "show_chart": active_values["hover_show_chart"],
+            "period": active_values["kline_period"],
+            "cache_ttl": active_values["chart_cache_ttl"],
+        }
 
         # --- Network ---
         new_source = self.proxy_page.get_data_source()
@@ -307,6 +353,15 @@ class SettingsWindow(QMainWindow):
             s.scroll_interval != new_scroll_int
         )
         basis_changed = s.price_change_basis != new_basis
+
+        # Store both mode blocks; only the active one is applied.
+        for cfg, values in ((s.normal_display, normal_values), (s.minimal_display, minimal_values)):
+            for name, value in values.items():
+                setattr(cfg, name, value)
+        active_changed = display_mode_changed or any(
+            getattr(s, name) != value for name, value in active_values.items()
+        )
+        s.set_display_mode(new_display_mode)
 
         # Updates
         self._settings_manager.update_theme(new_theme)
@@ -378,7 +433,7 @@ class SettingsWindow(QMainWindow):
             QTimer.singleShot(100, lambda: self.theme_changed.emit(new_theme))
         if source_changed:
             QTimer.singleShot(100, lambda: self.data_source_changed.emit())
-        if dynamic_bg_changed or size_changed or display_mode_changed:
+        if dynamic_bg_changed or size_changed or display_mode_changed or active_changed:
             QTimer.singleShot(100, lambda: self.display_changed.emit())
         if mini_view_changed:
             QTimer.singleShot(100, lambda: self.minimalist_view_changed.emit())

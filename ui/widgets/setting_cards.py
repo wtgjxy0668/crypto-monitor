@@ -31,7 +31,8 @@ class ProxySettingCard(ExpandGroupSettingCard):
 
     test_requested = pyqtSignal()  # Emitted when test connection is requested
 
-    def __init__(self, parent: QWidget | None = None):
+    def __init__(self, parent: QWidget | None = None, show_display_mode=True):
+        self._show_display_mode = show_display_mode
         super().__init__(
             FluentIcon.WIFI,
             _("Proxy Configuration"),
@@ -443,6 +444,50 @@ class LanguageSettingCard(ExpandGroupSettingCard):
             self.lang_combo.setCurrentText("English (US)")
 
 
+class DisplayModeSettingCard(ExpandGroupSettingCard):
+    display_mode_changed = pyqtSignal(str)
+
+    def __init__(self, parent=None):
+        super().__init__(
+            FluentIcon.VIEW,
+            _("Display Mode"),
+            _("Choose normal or minimal display"),
+            parent,
+        )
+        self._setup_ui()
+
+    def _setup_ui(self):
+        layout = QVBoxLayout(self.view)
+        layout.setContentsMargins(20, 10, 20, 10)
+        layout.setSpacing(12)
+        container = QWidget()
+        row = QHBoxLayout(container)
+        row.setContentsMargins(0, 0, 0, 0)
+        self.mode_label = BodyLabel(_("Display Mode"))
+        self.mode_combo = ComboBox()
+        self.modes = {_("Normal"): "normal", _("Minimal"): "minimal"}
+        self.mode_combo.addItems(list(self.modes.keys()))
+        self.mode_combo.currentTextChanged.connect(self._on_changed)
+        row.addWidget(self.mode_label)
+        row.addStretch(1)
+        row.addWidget(self.mode_combo)
+        layout.addWidget(container)
+
+    def _on_changed(self, text):
+        self.display_mode_changed.emit(self.modes.get(text, "normal"))
+
+    def set_display_mode(self, mode):
+        for label, value in self.modes.items():
+            if value == mode:
+                self.mode_combo.blockSignals(True)
+                self.mode_combo.setCurrentText(label)
+                self.mode_combo.blockSignals(False)
+                break
+
+    def get_display_mode(self):
+        return self.modes.get(self.mode_combo.currentText(), "normal")
+
+
 class DisplaySettingCard(ExpandGroupSettingCard):
     """Expandable setting card for display options (color schema)."""
 
@@ -696,7 +741,8 @@ class DisplaySettingCard(ExpandGroupSettingCard):
         display_mode_layout.addWidget(display_mode_label)
         display_mode_layout.addStretch()
         display_mode_layout.addWidget(self.display_mode_combo)
-        layout.addWidget(display_mode_container)
+        if self._show_display_mode:
+            layout.addWidget(display_mode_container)
 
         self.addGroupWidget(container)
 
