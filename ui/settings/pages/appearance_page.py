@@ -58,8 +58,6 @@ class AppearancePage(QWidget):
         self.minimal_group = SettingCardGroup(_("Minimal Mode Settings"), self.scroll_content)
         self.minimal_display_card = DisplaySettingCard(self.minimal_group, show_display_mode=False)
         self.minimal_group.addSettingCard(self.minimal_display_card)
-        self.minimal_hover_card = HoverSettingCard(self.minimal_group)
-        self.minimal_group.addSettingCard(self.minimal_hover_card)
         self.scroll_layout.addWidget(self.minimal_group)
 
         # Compatibility aliases

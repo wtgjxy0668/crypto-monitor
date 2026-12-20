@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.18] - 2026-12-20
+
+### Fixed
+- Fixed crash when switching display mode: settings save referenced undefined `new_schema` instead of `new_scheme`, aborting before display changes were applied.
+- Removed hover-card settings from the minimal-mode block (normal mode keeps them); minimal mode continues to show no hover card.
+- Smoke test now walks the full flow: open settings, switch to minimal, save/apply, reopen, switch back to normal, save/apply and close, asserting card mode/size, independent per-mode settings and hover-card section presence.
+
 ## [0.5.17] - 2026-12-20
 
 ### Fixed

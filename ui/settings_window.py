@@ -234,7 +234,8 @@ class SettingsWindow(QMainWindow):
         display_card.set_auto_scroll(cfg.auto_scroll, cfg.scroll_interval)
         display_card.set_minimalist_view(cfg.minimalist_view)
         display_card.set_price_change_basis(cfg.price_change_basis)
-        hover_card.set_values(
+        if hover_card is not None:
+            hover_card.set_values(
             cfg.hover_enabled,
             cfg.hover_show_stats,
             cfg.hover_show_chart,
@@ -243,7 +244,11 @@ class SettingsWindow(QMainWindow):
         )
 
     def _read_mode_cards(self, display_card, hover_card):
-        hover = hover_card.get_values()
+        if hover_card is None:
+            # Minimal mode has no hover-card settings section.
+            hover = {"enabled": False, "show_stats": False, "show_chart": False, "period": "24h", "cache_ttl": 60}
+        else:
+            hover = hover_card.get_values()
         auto_scroll, scroll_interval = display_card.get_auto_scroll()
         return {
             "color_schema": display_card.get_color_schema(),
@@ -279,7 +284,7 @@ class SettingsWindow(QMainWindow):
         )
         self._load_mode_cards(
             self.appearance_page.minimal_display_card,
-            self.appearance_page.minimal_hover_card,
+            None,
             s.minimal_display,
         )
 
@@ -313,7 +318,7 @@ class SettingsWindow(QMainWindow):
         )
         minimal_values = self._read_mode_cards(
             self.appearance_page.minimal_display_card,
-            self.appearance_page.minimal_hover_card,
+            None,
         )
         active_values = minimal_values if new_display_mode == "minimal" else normal_values
         new_scheme = active_values["color_schema"]
@@ -366,7 +371,7 @@ class SettingsWindow(QMainWindow):
         # Updates
         self._settings_manager.update_theme(new_theme)
         self._settings_manager.update_language(new_lang)
-        self._settings_manager.update_color_schema(new_schema)
+        self._settings_manager.update_color_schema(new_scheme)
         self._settings_manager.update_dynamic_background(new_dynamic_bg)
         self._settings_manager.update_display_limit(new_limit)
         if display_mode_changed:
