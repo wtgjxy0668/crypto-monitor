@@ -238,6 +238,7 @@ class SettingsWindow(QMainWindow):
         self.appearance_page.display_card.set_price_font_size(s.price_font_size)
         self.appearance_page.display_card.set_card_kline_period(s.card_kline_period)
         self.appearance_page.display_card.set_minimalist_view(s.minimalist_view)
+        self.appearance_page.display_card.set_display_mode(getattr(s, "display_mode", "normal"))
         self.appearance_page.display_card.set_auto_scroll(s.auto_scroll, s.scroll_interval)
         self.appearance_page.hover_card.set_values(
             s.hover_enabled,
@@ -282,6 +283,7 @@ class SettingsWindow(QMainWindow):
             self.appearance_page.display_card.get_card_kline_period()
         )
         new_mini_view = self.appearance_page.display_card.get_minimalist_view()
+        new_display_mode = self.appearance_page.display_card.get_display_mode()
         new_auto_scroll, new_scroll_int = self.appearance_page.display_card.get_auto_scroll()
         new_basis = self.appearance_page.display_card.get_price_change_basis()
         hover_vals = self.appearance_page.hover_card.get_values()
@@ -300,6 +302,7 @@ class SettingsWindow(QMainWindow):
         dynamic_bg_changed = s.dynamic_background != new_dynamic_bg
         limit_changed = s.display_limit != new_limit
         mini_view_changed = s.minimalist_view != new_mini_view
+        display_mode_changed = getattr(s, "display_mode", "normal") != new_display_mode
         auto_scroll_changed = (s.auto_scroll != new_auto_scroll) or (
             s.scroll_interval != new_scroll_int
         )
@@ -311,6 +314,8 @@ class SettingsWindow(QMainWindow):
         self._settings_manager.update_color_schema(new_schema)
         self._settings_manager.update_dynamic_background(new_dynamic_bg)
         self._settings_manager.update_display_limit(new_limit)
+        if display_mode_changed:
+            self._settings_manager.update_display_mode(new_display_mode)
         size_changed = (
             s.window_width != new_window_width
             or s.price_font_size != new_price_font_size
@@ -373,7 +378,7 @@ class SettingsWindow(QMainWindow):
             QTimer.singleShot(100, lambda: self.theme_changed.emit(new_theme))
         if source_changed:
             QTimer.singleShot(100, lambda: self.data_source_changed.emit())
-        if dynamic_bg_changed or size_changed:
+        if dynamic_bg_changed or size_changed or display_mode_changed:
             QTimer.singleShot(100, lambda: self.display_changed.emit())
         if mini_view_changed:
             QTimer.singleShot(100, lambda: self.minimalist_view_changed.emit())

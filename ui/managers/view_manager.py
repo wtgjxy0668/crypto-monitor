@@ -100,7 +100,8 @@ class ViewManager(QObject):
                 22,
             ),
         )
-        size_key = (window_width, price_font_size)
+        display_mode = getattr(self._settings_manager.settings, "display_mode", "normal")
+        size_key = (window_width, price_font_size, display_mode)
 
         # Skip logic with state verification
         if (
@@ -122,7 +123,12 @@ class ViewManager(QObject):
             self._last_limit = limit
 
             # Precise dimensions
-            CARD_H = 31 + price_font_size
+            # Minimal: single row (name + price), about 28px at 16px font.
+            CARD_H = (
+                max(26, 12 + price_font_size)
+                if display_mode == "minimal"
+                else 31 + price_font_size
+            )
             CARD_SPACING = 4
             content_height = (limit * CARD_H) + (max(0, limit - 1) * CARD_SPACING)
 

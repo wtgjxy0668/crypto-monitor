@@ -179,6 +179,9 @@ class MainWindow(QMainWindow):
         for pair in visible_pairs:
             if pair not in self._cards:
                 card = CryptoCard(pair)
+                card.set_display_mode(
+                    getattr(self._settings_manager.settings, "display_mode", "normal")
+                )
                 card.double_clicked.connect(self._open_pair_in_browser)
                 card.browser_opened_requested.connect(self._open_pair_in_browser)
                 card.remove_clicked.connect(self._remove_pair)
@@ -188,6 +191,9 @@ class MainWindow(QMainWindow):
 
             card = self._cards[pair]
             card.set_edit_mode(self._edit_mode)
+            card.set_display_mode(
+                getattr(self._settings_manager.settings, "display_mode", "normal")
+            )
             self.cards_layout.insertWidget(self.cards_layout.count() - 1, card)
 
         self._view_manager.adjust_window_height()
@@ -245,6 +251,9 @@ class MainWindow(QMainWindow):
 
     def _on_display_changed(self):
         for card in self._cards.values():
+            card.set_display_mode(
+                getattr(self._settings_manager.settings, "display_mode", "normal")
+            )
             card.refresh_appearance()
         self._view_manager.reset_state()
         self._view_manager.adjust_window_height()

@@ -683,6 +683,21 @@ class DisplaySettingCard(ExpandGroupSettingCard):
 
         layout.addWidget(mini_container)
 
+        # Display Mode (normal / minimal card layout; switchable anytime)
+        display_mode_container = QWidget()
+        display_mode_layout = QHBoxLayout(display_mode_container)
+        display_mode_layout.setContentsMargins(0, 0, 0, 0)
+        display_mode_label = BodyLabel(_("Display Mode"))
+        display_mode_label.setFixedWidth(180)
+        self.display_mode_combo = ComboBox()
+        self.display_mode_combo.setFixedWidth(160)
+        self.display_mode_combo.addItem(_("Normal"), userData="normal")
+        self.display_mode_combo.addItem(_("Minimal"), userData="minimal")
+        display_mode_layout.addWidget(display_mode_label)
+        display_mode_layout.addStretch()
+        display_mode_layout.addWidget(self.display_mode_combo)
+        layout.addWidget(display_mode_container)
+
         self.addGroupWidget(container)
 
     def _on_scroll_switch_changed(self, checked: bool):
@@ -797,6 +812,13 @@ class DisplaySettingCard(ExpandGroupSettingCard):
     def get_minimalist_view(self) -> bool:
         """Get current minimalist view state."""
         return self.mini_switch.isChecked()
+
+    def set_display_mode(self, mode: str):
+        index = self.display_mode_combo.findData(mode)
+        self.display_mode_combo.setCurrentIndex(index if index >= 0 else 0)
+
+    def get_display_mode(self) -> str:
+        return self.display_mode_combo.currentData() or "normal"
 
 
 class HoverSettingCard(ExpandGroupSettingCard):

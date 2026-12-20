@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.14] - 2026-12-20
+
+### Added
+
+- **UI**: Added a Display Mode setting (Normal / Minimal), switchable anytime without restarting. Minimal shows only the name and price (with direction arrow) on a single, shorter row, with no sparkline and no hover statistics card. Normal keeps the name + sparkline row with the price below.
+
 ## [0.5.13] - 2026-12-20
 
 ### Fixed

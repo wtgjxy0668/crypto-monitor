@@ -89,7 +89,41 @@ class CryptoCard(CardWidget):
         if self.hover_card.isVisible():
             self._update_hover_card()
 
+    def set_display_mode(self, mode: str) -> None:
+        # Normal: name + sparkline row, price below. Minimal: name and
+        # price (with arrow) on one row, no sparkline, no hover card.
+        # Safe to call repeatedly; price label is moved, not duplicated.
+        mode = "minimal" if mode == "minimal" else "normal"
+        self._display_mode = mode
+        if mode == "minimal":
+            self.sparkline.hide()
+            hover_card = getattr(self, "hover_card", None)
+            if hover_card is not None:
+                hover_card.hide()
+            # Tighten name to just fit 4 chars so name + longest price
+            # (100000.00 plus arrow) fits one row at 150px / 16px font.
+            self.symbol_label.setFixedWidth(32)
+            if self._header_layout.indexOf(self.price_label) < 0:
+                self._main_layout.removeWidget(self.price_label)
+                self._header_layout.insertWidget(2, self.price_label, 1)
+            self.price_label.setAlignment(
+                Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
+            )
+        else:
+            self.symbol_label.setFixedWidth(40)
+            self.sparkline.show()
+            if self._main_layout.indexOf(self.price_label) < 0:
+                self._header_layout.removeWidget(self.price_label)
+                self._main_layout.insertWidget(1, self.price_label)
+            self.price_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.updateGeometry()
+
     def enterEvent(self, event):
+        if getattr(self, "_display_mode", "normal") == "minimal":
+            hover_card = getattr(self, "hover_card", None)
+            if hover_card is not None:
+                hover_card.hide()
+            return
         from config.settings import get_settings_manager
 
         settings = get_settings_manager().settings
@@ -175,10 +209,13 @@ class CryptoCard(CardWidget):
             secondary_color = "#666666"
 
         layout = QVBoxLayout(self)
+        self._main_layout = layout
+        self._display_mode = "normal"
         layout.setContentsMargins(4, 3, 4, 3)
         layout.setSpacing(2)
 
         header_layout = QHBoxLayout()
+        self._header_layout = header_layout
         header_layout.setSpacing(4)
 
         from core.utils import get_display_name

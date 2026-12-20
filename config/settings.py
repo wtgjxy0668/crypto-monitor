@@ -137,7 +137,8 @@ class AppSettings:
     display_limit: int = 3  # Number of pairs to display per page (1-5)
     auto_scroll: bool = False  # Auto-cycle pages
     scroll_interval: int = 30  # Auto-scroll interval in seconds
-    minimalist_view: bool = False  # Minimalist view mode (hide chrome when not hovered)
+    minimalist_view: bool = False
+    display_mode: str = "normal"  # "normal" or "minimal" card layout
     crypto_pairs: list = field(default_factory=lambda: ["BTC-USDT", "ETH-USDT"])
     proxy: ProxyConfig = field(default_factory=ProxyConfig)
     window_x: int = 100
@@ -257,7 +258,7 @@ class SettingsManager:
                     "opacity",
                     "crypto_pairs",
                     "display_limit",
-                    "minimalist_view",
+                    "minimalist_view", "display_mode",
                     "auto_scroll",
                     "scroll_interval",
                     "window_x",
@@ -394,6 +395,11 @@ class SettingsManager:
     def update_minimalist_view(self, enabled: bool) -> None:
         """Update minimalist view setting."""
         self.settings.minimalist_view = enabled
+        self.save()
+
+    def update_display_mode(self, mode: str) -> None:
+        """Update display mode setting (normal/minimal)."""
+        self.settings.display_mode = mode if mode in ("normal", "minimal") else "normal"
         self.save()
 
     def update_language(self, language: str) -> None:
@@ -584,7 +590,7 @@ class SettingsManager:
             "opacity",
             "crypto_pairs",
             "display_limit",
-            "minimalist_view",
+            "minimalist_view", "display_mode",
             "auto_scroll",
             "scroll_interval",
             "window_x",
