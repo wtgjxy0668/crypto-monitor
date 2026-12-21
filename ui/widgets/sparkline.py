@@ -99,7 +99,7 @@ class Sparkline(QWidget):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         for i, (open_, high, low, close) in enumerate(candles):
             color = up_color if close >= open_ else down_color
-            center_x = slot * i + slot / 2
+            center_x = int(slot * i + slot / 2) + 0.5
             painter.setPen(QPen(color, 1))
             painter.drawLine(QPointF(center_x, y_of(high)), QPointF(center_x, y_of(low)))
             body_top = y_of(max(open_, close))
