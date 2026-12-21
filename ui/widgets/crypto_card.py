@@ -580,7 +580,7 @@ class CryptoCard(CardWidget):
         self._hover_data = {"high": "0", "low": "0", "quote_volume": "0"}
         self._chart_cache = {}
         self._card_chart_cache = {}
-        self.sparkline.set_data([])
+        self.sparkline.set_candles([])
         self.refresh_style()
 
     def set_edit_mode(self, enabled: bool):
@@ -667,7 +667,7 @@ class CryptoCard(CardWidget):
             and cache.get("source") == source
             and time.time() - cache.get("timestamp", 0) < ttl
         ):
-            self.sparkline.set_data(cache["data"])
+            self.sparkline.set_candles(cache["data"])
             return
 
         interval, limit = self._period_interval(period)
@@ -710,7 +710,7 @@ class CryptoCard(CardWidget):
                         self.signals.data_ready.emit([])
                     else:
                         self.signals.data_ready.emit(
-                            [float(k["close"]) for k in klines]
+                            [(float(k["open"]), float(k["high"]), float(k["low"]), float(k["close"])) for k in klines]
                         )
                 except Exception:
                     self.signals.data_ready.emit([])
@@ -748,7 +748,7 @@ class CryptoCard(CardWidget):
             "period": period,
             "source": source,
         }
-        self.sparkline.set_data(data)
+        self.sparkline.set_candles(data)
 
     def _fetch_history_data(self):
         import time

@@ -533,8 +533,10 @@ class DisplaySettingCard(ExpandGroupSettingCard):
         str
     )  # Emitted when price change basis changes
 
-    def __init__(self, parent: QWidget | None = None, show_display_mode=True):
+    def __init__(self, parent: QWidget | None = None, show_display_mode=True, show_card_kline_period=True):
         self._show_display_mode = show_display_mode
+        self._show_card_kline_period = show_card_kline_period
+        self._card_kline_period = "24h"
         super().__init__(
             FluentIcon.PALETTE,
             _("Display Settings"),
@@ -687,7 +689,11 @@ class DisplaySettingCard(ExpandGroupSettingCard):
         card_range_layout.addWidget(self.card_kline_period_label)
         card_range_layout.addStretch(1)
         card_range_layout.addWidget(self.card_kline_period_combo)
-        layout.addWidget(card_range_container)
+        if self._show_card_kline_period:
+            layout.addWidget(card_range_container)
+        else:
+            self.card_kline_period_combo = None
+            self.card_kline_period_label = None
 
         # Auto Scroll
         scroll_container = QWidget()
@@ -862,11 +868,15 @@ class DisplaySettingCard(ExpandGroupSettingCard):
 
     def set_card_kline_period(self, period: str):
         """Set card mini chart range."""
-        self.card_kline_period_combo.setCurrentText(period)
+        self._card_kline_period = period or "24h"
+        if self.card_kline_period_combo is not None:
+            self.card_kline_period_combo.setCurrentText(self._card_kline_period)
 
     def get_card_kline_period(self) -> str:
         """Get card mini chart range."""
-        return self.card_kline_period_combo.currentText()
+        if self.card_kline_period_combo is not None:
+            return self.card_kline_period_combo.currentText() or self._card_kline_period
+        return self._card_kline_period
 
     def set_auto_scroll(self, enabled: bool, interval: int):
         """Set auto scroll settings."""

@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.19] - 2026-12-21
+
+### Changed
+
+- **UI**: Card mini chart is now drawn as candlesticks (OHLC wick and body, colored by the color schema) instead of a line; the hover statistics mini chart is unchanged. Removed the card mini chart range setting from the minimal-mode block (normal mode keeps it).
+
 ## [0.5.18] - 2026-12-20
 
 ### Fixed

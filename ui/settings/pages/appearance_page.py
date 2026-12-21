@@ -56,7 +56,7 @@ class AppearancePage(QWidget):
 
         # Minimal mode settings (independent)
         self.minimal_group = SettingCardGroup(_("Minimal Mode Settings"), self.scroll_content)
-        self.minimal_display_card = DisplaySettingCard(self.minimal_group, show_display_mode=False)
+        self.minimal_display_card = DisplaySettingCard(self.minimal_group, show_display_mode=False, show_card_kline_period=False)
         self.minimal_group.addSettingCard(self.minimal_display_card)
         self.scroll_layout.addWidget(self.minimal_group)
 
