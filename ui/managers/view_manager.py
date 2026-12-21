@@ -127,7 +127,7 @@ class ViewManager(QObject):
             CARD_H = (
                 max(26, 12 + price_font_size)
                 if display_mode == "minimal"
-                else 41 + price_font_size
+                else 35 + price_font_size
             )
             CARD_SPACING = 4
             content_height = (limit * CARD_H) + (max(0, limit - 1) * CARD_SPACING)

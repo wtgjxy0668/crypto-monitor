@@ -22,8 +22,8 @@ class Sparkline(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self._data: list[float] = []
-        self._candles: list[tuple[float, float, float, float]] = []
-        self.setMinimumHeight(26)
+        self._candles: list[tuple[float, float, float, float]] = []; self._drawn_candle_count = 0
+        self.setMinimumHeight(20)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setToolTip(_("Click to switch K-line period"))
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
@@ -76,7 +76,7 @@ class Sparkline(QWidget):
         return merged
 
     def _paint_candles(self, width, height):
-        candles = self._visible_candles(width)
+        candles = list(self._candles); self._drawn_candle_count = len(candles)
         if not candles:
             return
         settings = get_settings_manager().settings
@@ -94,7 +94,7 @@ class Sparkline(QWidget):
             return 1 + (max_value - value) / value_range * drawable_height
 
         slot = width / len(candles)
-        body_width = max(1.0, min(slot * 0.65, slot - 1)) if slot > 2 else max(1.0, slot * 0.65)
+        body_width = 1.0
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         for i, (open_, high, low, close) in enumerate(candles):

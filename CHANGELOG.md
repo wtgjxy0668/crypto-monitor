@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.22] - 2026-12-21
+
+### Fixed
+
+- **UI**: Card mini chart now draws all 48 candles in the existing chart width (1px bodies and wicks, no width-based merging) and the chart is shorter (20px).
+
 ## [0.5.21] - 2026-12-21
 
 ### Changed
