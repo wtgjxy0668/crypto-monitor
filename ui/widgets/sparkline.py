@@ -10,7 +10,7 @@ from config.settings import get_settings_manager
 
 _GREEN = "#4CAF50"
 _RED = "#F44336"
-_MAX_CANDLES = 36
+_MAX_CANDLES = 60
 
 
 class Sparkline(QWidget):
@@ -55,7 +55,7 @@ class Sparkline(QWidget):
     def _visible_candles(self, width):
         """Aggregate candles so each one stays readable at this width."""
         candles = self._candles
-        max_candles = max(12, min(_MAX_CANDLES, int(width) // 4))
+        max_candles = max(12, min(_MAX_CANDLES, int(width) // 2))
         if len(candles) <= max_candles:
             return candles
         chunk = math.ceil(len(candles) / max_candles)
@@ -84,7 +84,7 @@ class Sparkline(QWidget):
             return 1 + (max_value - value) / value_range * drawable_height
 
         slot = width / len(candles)
-        body_width = max(1.0, min(slot * 0.7, slot - 1)) if slot > 2 else max(1.0, slot * 0.7)
+        body_width = max(1.0, min(slot * 0.65, slot - 1)) if slot > 2 else max(1.0, slot * 0.65)
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         for i, (open_, high, low, close) in enumerate(candles):

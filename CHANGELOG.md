@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.20] - 2026-12-21
+
+### Changed
+
+- **UI**: Card mini chart candlesticks are denser: up to 60 candles are drawn (fetched klines are drawn in full instead of being thinned to 36), with body width scaled to the available width (minimum 1px), 1px wicks and a small gap between candles. Hover chart, minimal mode and color schema behavior are unchanged.
+
 ## [0.5.19] - 2026-12-21
 
 ### Changed
