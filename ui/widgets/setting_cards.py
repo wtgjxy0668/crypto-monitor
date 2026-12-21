@@ -21,6 +21,7 @@ from qfluentwidgets import (
 )
 
 from config.settings import ProxyConfig
+from config.settings import normalize_card_kline_period
 from core.i18n import _
 
 from .add_pair_dialog import AddPairDialog
@@ -536,7 +537,7 @@ class DisplaySettingCard(ExpandGroupSettingCard):
     def __init__(self, parent: QWidget | None = None, show_display_mode=True, show_card_kline_period=True):
         self._show_display_mode = show_display_mode
         self._show_card_kline_period = show_card_kline_period
-        self._card_kline_period = "24h"
+        self._card_kline_period = "5m"
         super().__init__(
             FluentIcon.PALETTE,
             _("Display Settings"),
@@ -677,14 +678,17 @@ class DisplaySettingCard(ExpandGroupSettingCard):
         price_font_layout.addWidget(self.price_font_size_spin)
         layout.addWidget(price_font_container)
 
-        # Card Mini Chart Range
+        # Card Mini Chart Period
         card_range_container = QWidget()
         card_range_layout = QHBoxLayout(card_range_container)
         card_range_layout.setContentsMargins(0, 0, 0, 0)
-        self.card_kline_period_label = BodyLabel(_("Card Mini Chart Range"))
+        self.card_kline_period_label = BodyLabel(_("Card Mini Chart Period"))
         self.card_kline_period_combo = ComboBox()
-        self.card_kline_period_combo.addItems(["1h", "4h", "12h", "24h", "7d"])
-        self.card_kline_period_combo.setCurrentText("24h")
+        self.card_kline_period_combo.addItem(_("1 minute"), userData="1m")
+        self.card_kline_period_combo.addItem(_("5 minutes"), userData="5m")
+        self.card_kline_period_combo.addItem(_("15 minutes"), userData="15m")
+        self.card_kline_period_combo.addItem(_("1 hour"), userData="1h")
+        self.card_kline_period_combo.setCurrentIndex(self.card_kline_period_combo.findData("5m"))
         self.card_kline_period_combo.setFixedWidth(150)
         card_range_layout.addWidget(self.card_kline_period_label)
         card_range_layout.addStretch(1)
@@ -868,14 +872,14 @@ class DisplaySettingCard(ExpandGroupSettingCard):
 
     def set_card_kline_period(self, period: str):
         """Set card mini chart range."""
-        self._card_kline_period = period or "24h"
+        self._card_kline_period = normalize_card_kline_period(period, migrated=True)
         if self.card_kline_period_combo is not None:
-            self.card_kline_period_combo.setCurrentText(self._card_kline_period)
+            self.card_kline_period_combo.setCurrentIndex(self.card_kline_period_combo.findData(self._card_kline_period))
 
     def get_card_kline_period(self) -> str:
         """Get card mini chart range."""
         if self.card_kline_period_combo is not None:
-            return self.card_kline_period_combo.currentText() or self._card_kline_period
+            return normalize_card_kline_period(self.card_kline_period_combo.currentData(), migrated=True) or self._card_kline_period
         return self._card_kline_period
 
     def set_auto_scroll(self, enabled: bool, interval: int):

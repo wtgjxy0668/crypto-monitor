@@ -14,6 +14,7 @@ from PyQt6.QtWidgets import (
 from qfluentwidgets import CardWidget, TransparentToolButton
 from qfluentwidgets import FluentIcon as FIF
 
+from config.settings import next_card_kline_period, normalize_card_kline_period
 from core.i18n import _
 from ui.widgets.hover_card import HoverCard
 from ui.widgets.sparkline import Sparkline
@@ -33,6 +34,7 @@ def clamp_hover_position(x, y, width, height, available):
 
 class CryptoCard(CardWidget):
     ticker_updated = pyqtSignal(str, object)
+    card_kline_period_changed = pyqtSignal(str)
     double_clicked = pyqtSignal(str)
     remove_clicked = pyqtSignal(str)
     add_alert_requested = pyqtSignal(str)
@@ -229,6 +231,7 @@ class CryptoCard(CardWidget):
         self.symbol_label.setFixedWidth(40); header_layout.addWidget(self.symbol_label)
 
         self.sparkline = Sparkline(self)
+        self.sparkline.clicked.connect(self._on_sparkline_clicked)
         header_layout.addWidget(self.sparkline, 1)
 
         self.remove_btn = TransparentToolButton(FIF.DELETE, self)
@@ -634,17 +637,37 @@ class CryptoCard(CardWidget):
     @staticmethod
     def _period_interval(period):
         mapping = {
-            "1h": ("1m", 60),
-            "4h": ("5m", 48),
-            "12h": ("15m", 48),
-            "24h": ("30m", 48),
-            "7d": ("4h", 42),
+            "1m": ("1m", 48),
+            "5m": ("5m", 48),
+            "15m": ("15m", 48),
+            "1h": ("1h", 48),
         }
-        return mapping.get(str(period).lower(), ("30m", 48))
+        return mapping.get(str(period).lower(), ("5m", 48))
 
     def showEvent(self, event):
         super().showEvent(event)
         self._fetch_card_chart()
+
+    def refresh_card_chart(self):
+        self._card_chart_cache = None
+        self._fetch_card_chart()
+
+    def _on_sparkline_clicked(self):
+        if getattr(self, "_display_mode", "normal") == "minimal":
+            return
+        from config.settings import get_settings_manager
+        manager = get_settings_manager()
+        settings = manager.settings
+        normal = getattr(settings, "normal_display", None)
+        current = normal.card_kline_period if normal is not None else settings.card_kline_period
+        period = next_card_kline_period(current)
+        if normal is not None:
+            normal.card_kline_period = period
+        settings.card_kline_period = period
+        settings.card_kline_period_v2 = True
+        manager.save()
+        self.refresh_card_chart()
+        self.card_kline_period_changed.emit(period)
 
     def _fetch_card_chart(self):
         if not self.isVisible():
@@ -657,7 +680,7 @@ class CryptoCard(CardWidget):
         from config.settings import get_settings_manager
 
         settings = get_settings_manager().settings
-        period = getattr(settings, "card_kline_period", "24h")
+        period = normalize_card_kline_period(getattr(settings, "card_kline_period", "5m"), migrated=True)
         source = getattr(settings, "data_source", "")
         cache = self._card_chart_cache or {}
         ttl = getattr(settings, "chart_cache_ttl", 300)

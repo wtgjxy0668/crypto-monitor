@@ -2,7 +2,9 @@
 
 import math
 
-from PyQt6.QtCore import QPointF, QRectF, Qt
+from PyQt6.QtCore import QPointF, QRectF, Qt, pyqtSignal
+
+from core.i18n import _
 from PyQt6.QtGui import QColor, QPainter, QPen
 from PyQt6.QtWidgets import QSizePolicy, QWidget
 
@@ -10,17 +12,20 @@ from config.settings import get_settings_manager
 
 _GREEN = "#4CAF50"
 _RED = "#F44336"
-_MAX_CANDLES = 60
+_MAX_CANDLES = 48
 
 
 class Sparkline(QWidget):
+    clicked = pyqtSignal()
     """A minimal chart: candlesticks or a line without labels."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self._data: list[float] = []
         self._candles: list[tuple[float, float, float, float]] = []
-        self.setMinimumHeight(16)
+        self.setMinimumHeight(26)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setToolTip(_("Click to switch K-line period"))
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
 
     def set_data(self, data: list[float]):
@@ -28,6 +33,11 @@ class Sparkline(QWidget):
         self._candles = []
         self._data = list(data or [])
         self.update()
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.clicked.emit()
+        super().mousePressEvent(event)
 
     def set_candles(self, candles):
         """Store OHLC candles and repaint. Invalid entries are skipped."""

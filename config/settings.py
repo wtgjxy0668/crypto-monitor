@@ -115,6 +115,21 @@ MODE_DISPLAY_FIELDS = (
 )
 
 
+CARD_KLINE_PERIODS = ("1m", "5m", "15m", "1h")
+CARD_KLINE_LEGACY_PERIODS = {"1h": "1m", "4h": "5m", "12h": "15m", "24h": "1h", "7d": "1h"}
+
+def normalize_card_kline_period(value, migrated=True):
+    v = str(value or "").strip()
+    if v in CARD_KLINE_LEGACY_PERIODS and v != "1h":
+        return CARD_KLINE_LEGACY_PERIODS[v]
+    if v == "1h" and not migrated:
+        return "1m"
+    return v if v in CARD_KLINE_PERIODS else "5m"
+
+def next_card_kline_period(value):
+    cur = normalize_card_kline_period(value, migrated=True)
+    return CARD_KLINE_PERIODS[(CARD_KLINE_PERIODS.index(cur) + 1) % len(CARD_KLINE_PERIODS)]
+
 @dataclass
 class ModeDisplayConfig:
     # Display settings owned by one display mode.
@@ -122,9 +137,10 @@ class ModeDisplayConfig:
     color_schema: str = "standard"
     dynamic_background: bool = True
     kline_period: str = "24h"
-    card_kline_period: str = "24h"
+    card_kline_period: str = "5m"
     window_width: int = 150
     price_font_size: int = 16
+    card_kline_period_v2: bool = True
     chart_cache_ttl: int = 60
     hover_enabled: bool = True
     hover_show_stats: bool = True
@@ -156,9 +172,10 @@ class AppSettings:
         True  # Enable dynamic background color based on price change
     )
     kline_period: str = "24h"
-    card_kline_period: str = "24h"
+    card_kline_period: str = "5m"
     window_width: int = 150
     price_font_size: int = 16
+    card_kline_period_v2: bool = True
     chart_cache_ttl: int = 60  # Mini chart cache duration in seconds (default 1 minute)
     hover_enabled: bool = True  # Master toggle for hover card
     hover_show_stats: bool = True  # Toggle for statistics in hover card
@@ -208,10 +225,10 @@ class AppSettings:
 
     def set_display_mode(self, mode):
         self.display_mode = "minimal" if mode == "minimal" else "normal"
+        self.card_kline_period_v2 = True
         self.apply_active_display()
 
-    @staticmethod
-    def _sanitize_mode_display(cfg):
+    def _sanitize_mode_display(self, cfg):
         # Old/corrupt settings.json values must not crash the settings UI:
         # any field whose type does not match the default falls back to it.
         defaults = ModeDisplayConfig()
@@ -231,6 +248,7 @@ class AppSettings:
             else:
                 valid = isinstance(value, type(default))
             setattr(cfg, name, value if valid else default)
+        cfg.card_kline_period = normalize_card_kline_period(cfg.card_kline_period, migrated=getattr(self, "card_kline_period_v2", True))
 
     def load_mode_display(self, normal_raw, minimal_raw):
         has_normal = isinstance(normal_raw, dict)
@@ -249,6 +267,7 @@ class AppSettings:
             self.normal_display = ModeDisplayConfig(**asdict(self.minimal_display))
         for cfg in (self.normal_display, self.minimal_display):
             self._sanitize_mode_display(cfg)
+        self.card_kline_period_v2 = True
         self.apply_active_display()
 
 
@@ -265,6 +284,7 @@ class AppSettings:
                     setattr(cfg, name, getattr(self, name))
             for cfg in (self.normal_display, self.minimal_display):
                 self._sanitize_mode_display(cfg)
+            self.card_kline_period_v2 = True
             self.apply_active_display()
             return
         if has_normal and not has_minimal:
@@ -273,6 +293,7 @@ class AppSettings:
             self.normal_display = ModeDisplayConfig(**asdict(self.minimal_display))
         for cfg in (self.normal_display, self.minimal_display):
             self._sanitize_mode_display(cfg)
+        self.card_kline_period_v2 = True
         self.apply_active_display()
 
 
@@ -364,7 +385,7 @@ class SettingsManager:
                     "color_schema",
                     "dynamic_background",
                     "kline_period",
-                "card_kline_period",
+                "card_kline_period", "card_kline_period_v2",
                 "window_width",
                 "price_font_size",
                     "chart_cache_ttl",
@@ -391,7 +412,7 @@ class SettingsManager:
                     "price_change_basis",
                     "sound_mode",
                 "normal_display", "minimal_display", "display_mode",
-                "window_width", "price_font_size", "card_kline_period",
+                "window_width", "price_font_size", "card_kline_period", "card_kline_period_v2",
                 }
                 normal_raw = data.get("normal_display")
                 minimal_raw = data.get("minimal_display")
@@ -409,6 +430,8 @@ class SettingsManager:
                     alerts=alerts_list,
                     **filtered_data,
                 )
+                if "card_kline_period_v2" not in data:
+                    self.settings.card_kline_period_v2 = False
                 self.settings.load_mode_display(normal_raw, minimal_raw)
             except (json.JSONDecodeError, TypeError, KeyError) as e:
                 logger.error(f"Error loading settings: {e}")
@@ -705,7 +728,7 @@ class SettingsManager:
             "color_schema",
             "dynamic_background",
             "kline_period",
-                "card_kline_period",
+                "card_kline_period", "card_kline_period_v2",
                 "window_width",
                 "price_font_size",
             "chart_cache_ttl",
@@ -732,7 +755,7 @@ class SettingsManager:
             "price_change_basis",
             "sound_mode",
                 "normal_display", "minimal_display", "display_mode",
-                "window_width", "price_font_size", "card_kline_period",
+                "window_width", "price_font_size", "card_kline_period", "card_kline_period_v2",
         }
         filtered_data = {k: v for k, v in data.items() if k in recognized_fields}
 
@@ -750,6 +773,8 @@ class SettingsManager:
         )
 
         # Upon successful parse, update current settings and save
+        if "card_kline_period_v2" not in data:
+            new_settings.card_kline_period_v2 = False
         new_settings.load_mode_display(normal_raw, minimal_raw)
         self.settings = new_settings
         self.save()

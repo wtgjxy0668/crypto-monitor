@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.21] - 2026-12-21
+
+### Changed
+
+- **UI**: Card mini chart period is now 1/5/15 minutes or 1 hour with 48 candles and a taller chart; clicking the card chart cycles the period and saves it. Old range values migrate automatically.
+
 ## [0.5.20] - 2026-12-21
 
 ### Changed

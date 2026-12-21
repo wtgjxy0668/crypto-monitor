@@ -187,6 +187,7 @@ class MainWindow(QMainWindow):
                 card.remove_clicked.connect(self._remove_pair)
                 card.add_alert_requested.connect(self._on_add_alert_requested)
                 card.view_alerts_requested.connect(self._on_view_alerts_requested)
+                card.card_kline_period_changed.connect(self._on_card_kline_period_changed)
                 self._cards[pair] = card
 
             card = self._cards[pair]
@@ -197,6 +198,17 @@ class MainWindow(QMainWindow):
             self.cards_layout.insertWidget(self.cards_layout.count() - 1, card)
 
         self._view_manager.adjust_window_height()
+
+    def _on_card_kline_period_changed(self, period):
+        sender = self.sender()
+        for card in list(self._cards.values()):
+            if card is not sender:
+                card.refresh_card_chart()
+        if self._settings_window is not None:
+            try:
+                self._settings_window.appearance_page.normal_display_card.set_card_kline_period(period)
+            except Exception:
+                pass
 
     def _open_settings(self):
         """Open settings window."""
