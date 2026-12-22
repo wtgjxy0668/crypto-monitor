@@ -222,7 +222,7 @@ class MainWindow(QMainWindow):
 
     def _open_settings(self):
         """Open settings window."""
-        if self._settings_window is None or not self._settings_window.isVisible():
+        if self._settings_window is None:
             self._settings_window = SettingsWindow(self._settings_manager)
             self._settings_window.proxy_changed.connect(self._on_proxy_changed)
             self._settings_window.pairs_changed.connect(self._on_pairs_changed)
@@ -245,6 +245,7 @@ class MainWindow(QMainWindow):
             )
             self._settings_window.show()
         else:
+            self._settings_window.show()
             self._settings_window.raise_()
 
     def _on_page_changed(self, page: int):

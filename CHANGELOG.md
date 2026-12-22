@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file.
 ### Changed
 
 - **Cards**: Whole card now uses a uniform pale gray-white background; it no longer turns pale pink/green with price moves.
+- **Settings**: Reuse the settings window instead of recreating it on every open, fixing lag and crashes.
 
 ## [0.5.29] - 2026-12-22
 
