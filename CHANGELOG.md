@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.26] - 2026-12-22
+
+### Changed
+
+- **Cards**: Card candlestick chart background changed back to a light tone, slightly darker than the card background (#e6e6e6).
+
 ## [0.5.25] - 2026-12-22
 
 ### Changed
