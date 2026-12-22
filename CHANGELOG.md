@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.31] - 2026-12-22
+
+### Changed
+
+- **Cards**: Card, border and chart area now share the exact same pale gray-white (#f5f5f5) with no visible boundary.
+
 ## [0.5.30] - 2026-12-22
 
 ### Changed

@@ -2,7 +2,7 @@ import logging
 import os
 
 from PyQt6.QtCore import Qt, QTimer, QUrl, pyqtSignal
-from PyQt6.QtGui import QColor, QContextMenuEvent, QDesktopServices, QMouseEvent
+from PyQt6.QtGui import QColor, QPainter, QContextMenuEvent, QDesktopServices, QMouseEvent
 from PyQt6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequest
 from PyQt6.QtSvgWidgets import QSvgWidget
 from PyQt6.QtWidgets import (
@@ -549,6 +549,13 @@ class CryptoCard(CardWidget):
         self._card_chart_cache = {}
         self._fetch_card_chart()
         self.refresh_style()
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(QColor("#f5f5f5"))
+        painter.setBrush(QColor("#f5f5f5"))
+        painter.drawRoundedRect(self.rect().adjusted(0, 0, -1, -1), 8, 8)
 
     def refresh_style(self):
         from config.settings import get_settings_manager
