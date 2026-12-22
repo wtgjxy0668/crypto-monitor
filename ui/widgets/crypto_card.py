@@ -555,9 +555,6 @@ class CryptoCard(CardWidget):
 
         settings = get_settings_manager().settings
 
-        if not settings.dynamic_background:
-            self.setStyleSheet("")
-            return
 
         try:
             pct_val = float(self._current_percentage.strip("%").replace("+", ""))
