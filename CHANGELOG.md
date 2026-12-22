@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.27] - 2026-12-22
+
+### Changed
+
+- **Cards**: Removed the card candlestick chart background fill, restoring the original look.
+
 ## [0.5.26] - 2026-12-22
 
 ### Changed
