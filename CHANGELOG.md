@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.30] - 2026-12-22
+
+### Changed
+
+- **Cards**: Whole card now uses a uniform pale gray-white background; it no longer turns pale pink/green with price moves.
+
 ## [0.5.29] - 2026-12-22
 
 ### Changed

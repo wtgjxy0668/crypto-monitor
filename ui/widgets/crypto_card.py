@@ -577,7 +577,7 @@ class CryptoCard(CardWidget):
         c = QColor(base_color)
         r, g, b = c.red(), c.green(), c.blue()
 
-        bg_color = f"rgba({r}, {g}, {b}, {opacity:.2f})"
+        bg_color = "#f5f5f5"
 
         self.setStyleSheet(
             f"CryptoCard {{ background-color: {bg_color}; "
