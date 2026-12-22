@@ -58,7 +58,8 @@ class AlertListItem(QWidget):
             if self.alert.repeat_mode == "once"
             else f"{_('Repeat')} ({self.alert.cooldown_seconds}s)"
         )
-        self.details = BodyLabel(f"{type_text} ${self.alert.target_price:,.2f} | {mode_text}")
+        value_text = f"{self.alert.target_price:.2f}%" if self.alert.alert_type == "price_change_pct_5m" else f"${self.alert.target_price:,.2f}"
+        self.details = BodyLabel(f"{type_text} {value_text} | {mode_text}")
 
         details_color = "#AAAAAA" if is_dark else "#555555"
         self.details.setStyleSheet(f"font-size: 11px; color: {details_color};")
@@ -80,6 +81,8 @@ class AlertListItem(QWidget):
             return _("Step")
         elif self.alert.alert_type == "price_change_pct":
             return _("Change %")
+        elif self.alert.alert_type == "price_change_pct_5m":
+            return _("5-Min Change %")
         else:
             return _("Touch")
 

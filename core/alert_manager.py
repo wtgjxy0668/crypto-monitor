@@ -74,19 +74,36 @@ class AlertManager(QObject):
                 percentage_val,
                 previous_percentage,
             ):
+                ref_5m = change_5m = None
+                if alert.alert_type == "price_change_pct_5m":
+                    ref_5m = self._get_reference_price(pair, _now - 300)
+                    if ref_5m:
+                        change_5m = (current_price - ref_5m) / ref_5m * 100
                 self._trigger_alert(
                     alert,
                     current_price,
                     previous_price,
                     percentage_val,
                     previous_percentage,
+                    ref_5m,
+                    change_5m,
                 )
+
+    def _get_reference_price(self, pair, cutoff):
+        ref = None
+        for ts, price in self._price_history.get(pair, []):
+            if ts <= cutoff:
+                ref = price
+            else:
+                break
+        return ref
 
     def reset(self):
         """Reset all price history. Call this when switching data sources."""
         self._current_prices.clear()
         if hasattr(self, "_current_percentages"):
             self._current_percentages.clear()
+        self._price_history.clear()
 
     def _should_trigger(
         self,
@@ -187,6 +204,8 @@ class AlertManager(QObject):
         previous_price=None,
         current_pct=0.0,
         previous_pct=None,
+        ref_price_5m=None,
+        change_pct_5m=None,
     ):
         """
         Trigger an alert notification.
@@ -211,6 +230,8 @@ class AlertManager(QObject):
                 current_pct=current_pct,
                 previous_price=previous_price,
                 previous_pct=previous_pct,
+            ref_price_5m=ref_price_5m,
+            change_pct_5m=change_pct_5m,
             )
         else:
             self._notification_service.play_alert_sound()

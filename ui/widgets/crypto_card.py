@@ -124,14 +124,14 @@ class CryptoCard(CardWidget):
     def mark_alert_name_red(self):
         self._alert_name_red = True
         if hasattr(self, "symbol_label"):
-            self.symbol_label.setStyleSheet("color: #FF0000; font-size: 14px; font-weight: 600;")
+            self.symbol_label.setStyleSheet("background-color: #FF0000; color: #000000; border-radius: 3px; padding: 0 2px; font-size: 14px; font-weight: 600;")
 
     def clear_alert_name_red(self):
         if not self._alert_name_red:
             return
         self._alert_name_red = False
         if hasattr(self, "symbol_label"):
-            self.symbol_label.setStyleSheet("color: #FFFFFF; font-size: 14px; font-weight: 600;" if self._theme_mode == "dark" else "color: #000000; font-size: 14px; font-weight: 600;")
+            self.symbol_label.setStyleSheet("background-color: transparent; color: #FFFFFF; font-size: 14px; font-weight: 600;" if self._theme_mode == "dark" else "background-color: transparent; color: #000000; font-size: 14px; font-weight: 600;")
 
     def enterEvent(self, event):
         self.clear_alert_name_red()
@@ -243,6 +243,8 @@ class CryptoCard(CardWidget):
             f"font-weight: bold; font-size: 12px; color: {text_color};"
         )
         self.symbol_label.setFixedWidth(40); header_layout.addWidget(self.symbol_label)
+        if getattr(self, '_alert_name_red', False): self.mark_alert_name_red()
+        if getattr(self, '_alert_name_red', False): self.mark_alert_name_red()
 
         self.sparkline = Sparkline(self)
         self.sparkline.clicked.connect(self._on_sparkline_clicked)

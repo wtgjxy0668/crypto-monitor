@@ -196,6 +196,8 @@ class NotificationService(QObject):
         current_pct: float = 0.0,
         previous_price: float = None,
         previous_pct: float = None,
+        ref_price_5m=None,
+        change_pct_5m=None,
     ):
         """
         Send a price alert notification.
@@ -294,6 +296,18 @@ class NotificationService(QObject):
             )
             title = f"{symbol} 📊 {_('Percentage Step Reached')}"
             message = f"{_('24h Change reached')} {pct_display}\n{_('Current:')} {current_display}"
+        elif alert_type == "price_change_pct_5m":
+            change = change_pct_5m if change_pct_5m is not None else 0.0
+            if change >= 0:
+                title = f"{symbol} " + _("5-Minute Rise Alert")
+                headline = _("5-minute rise over {threshold:.2f}%").format(threshold=target_price)
+                detail = _("5-minute rise: {change:+.2f}%").format(change=change)
+            else:
+                title = f"{symbol} " + _("5-Minute Fall Alert")
+                headline = _("5-minute fall over {threshold:.2f}%").format(threshold=target_price)
+                detail = _("5-minute fall: {change:+.2f}%").format(change=change)
+            ref_text = format_price(ref_price_5m) if ref_price_5m else "-"
+            message = f"{headline}\n" + _("Price: {price}").format(price=format_price(current_price)) + f", {detail}\n" + _("5 minutes ago: {ref}").format(ref=ref_text)
         else:
             title = f"{symbol} 🔔 {_('Price Alert')}"
             message = (

@@ -212,6 +212,8 @@ class AlertDialog(Dialog):
             self.type_multiple.setChecked(True)
         elif self._edit_alert.alert_type == "price_change_pct":
             self.type_change.setChecked(True)
+        elif self._edit_alert.alert_type == "price_change_pct_5m":
+            self.type_change_5m.setChecked(True)
         else:
             self.type_touch.setChecked(True)
 

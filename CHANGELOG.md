@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.32] - 2026-12-22
+
+### Fixed
+
+- **5-minute change alert**: Notification now states 5-minute rise/fall over the set threshold with current price, actual 5-minute change and the price 5 minutes ago; list display and edit backfill for this alert type fixed; switching data source clears price history.
+- **Alert highlight**: Card symbol name now shows red background with black text on alert, restored on hover.
+
 ## [0.5.31] - 2026-12-22
 
 ### Changed

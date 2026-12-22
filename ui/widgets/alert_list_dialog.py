@@ -117,7 +117,7 @@ class AlertItem(CardWidget):
         elif alert_type == "price_multiple":
             return FluentIcon.TILES
         elif alert_type == "price_change_pct_5m":
-            return _("Every 5 minutes rises/falls % alert once")
+            return FluentIcon.HISTORY
         elif alert_type == "price_change_pct":
             return FluentIcon.SYNC
         return FluentIcon.ALERT
@@ -133,6 +133,8 @@ class AlertItem(CardWidget):
             return _("Price Multiple")
         elif alert_type == "price_change_pct":
             return _("Change Step")
+        elif alert_type == "price_change_pct_5m":
+            return _("5-Min Change %")
         return _("Alert")
 
 
