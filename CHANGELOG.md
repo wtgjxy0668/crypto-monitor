@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.28] - 2026-12-22
+
+### Changed
+
+- **Cards**: Card candlestick chart background is now a uniform pale gray-white (#f5f5f5).
+
 ## [0.5.27] - 2026-12-22
 
 ### Changed
