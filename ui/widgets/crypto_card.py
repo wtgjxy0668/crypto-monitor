@@ -44,6 +44,7 @@ class CryptoCard(CardWidget):
     def __init__(self, pair: str, parent: QWidget | None = None):
         super().__init__(parent)
         self.pair = pair
+        self._alert_name_red = False
         self._edit_mode = False
         self._current_percentage = "0.00%"
         self._loaded_icon_url = None
@@ -120,7 +121,20 @@ class CryptoCard(CardWidget):
             self.price_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.updateGeometry()
 
+    def mark_alert_name_red(self):
+        self._alert_name_red = True
+        if hasattr(self, "symbol_label"):
+            self.symbol_label.setStyleSheet("color: #FF0000; font-size: 14px; font-weight: 600;")
+
+    def clear_alert_name_red(self):
+        if not self._alert_name_red:
+            return
+        self._alert_name_red = False
+        if hasattr(self, "symbol_label"):
+            self.symbol_label.setStyleSheet("color: #FFFFFF; font-size: 14px; font-weight: 600;" if self._theme_mode == "dark" else "color: #000000; font-size: 14px; font-weight: 600;")
+
     def enterEvent(self, event):
+        self.clear_alert_name_red()
         if getattr(self, "_display_mode", "normal") == "minimal":
             hover_card = getattr(self, "hover_card", None)
             if hover_card is not None:

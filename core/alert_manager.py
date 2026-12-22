@@ -26,6 +26,7 @@ class AlertManager(QObject):
         self._settings_manager = get_settings_manager()
         self._notification_service = get_notification_service()
         self._current_prices = {}
+        self._price_history = {}
 
     def check_alerts(self, pair, price, percentage_str="0.00%"):
         """
@@ -47,6 +48,7 @@ class AlertManager(QObject):
         except (ValueError, AttributeError):
             return
 
+        _now=time.time();_h=self._price_history.setdefault(pair,[]);_h.append((_now,current_price));self._price_history[pair]=[x for x in _h if x[0]>=_now-360]
         # Store previous price for reference
         previous_price = self._current_prices.get(pair)
         self._current_prices[pair] = current_price
@@ -148,6 +150,14 @@ class AlertManager(QObject):
             )
             return is_new_boundary
 
+        elif alert.alert_type == "price_change_pct_5m":
+            _now=time.time();_ref=None
+            for _ts,_p in self._price_history.get(alert.pair,[]):
+                if _ts<=_now-300: _ref=_p
+                else: break
+            if not _ref or alert.target_price<=0:
+                return False
+            return abs(current_price-_ref)/_ref*100>=abs(alert.target_price)
         elif alert.alert_type == "price_change_pct":
             if previous_pct is None or alert.target_price <= 0:
                 return False
@@ -191,16 +201,17 @@ class AlertManager(QObject):
             elif current_price < previous_price:
                 notif_alert_type = "price_below"  # Treated as crossing below
 
-        # Send notification
-        self._notification_service.send_price_alert(
-            pair=alert.pair,
-            alert_type=notif_alert_type,
-            target_price=alert.target_price,
-            current_price=current_price,
-            current_pct=current_pct,
-            previous_price=previous_price,
-            previous_pct=previous_pct,
-        )
+        # Send notification (switch off: no system notification, red name still fires)
+        if getattr(self._settings_manager.settings,"notifications_enabled",True):
+            self._notification_service.send_price_alert(
+                pair=alert.pair,
+                alert_type=notif_alert_type,
+                target_price=alert.target_price,
+                current_price=current_price,
+                current_pct=current_pct,
+                previous_price=previous_price,
+                previous_pct=previous_pct,
+            )
 
         # Update alert state
         alert.last_triggered = time.time()

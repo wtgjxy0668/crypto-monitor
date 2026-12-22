@@ -207,6 +207,7 @@ class AppSettings:
     # V2.2.0 features
     alerts: list[PriceAlert] = field(default_factory=list)
     sound_mode: str = "system"  # "off", "system", "chime"
+    notifications_enabled: bool = True
 
 
     def mode_display(self, mode=None):
@@ -410,7 +411,7 @@ class SettingsManager:
                     "always_on_top",
                     "language",
                     "price_change_basis",
-                    "sound_mode",
+                    "sound_mode", "notifications_enabled",
                 "normal_display", "minimal_display", "display_mode",
                 "window_width", "price_font_size", "card_kline_period", "card_kline_period_v2",
                 }
@@ -462,7 +463,11 @@ class SettingsManager:
         self.settings.opacity = opacity
         self.save()
 
-    def update_sound_mode(self, mode: str) -> None:
+    def update_notifications_enabled(self, enabled: bool):
+        self.settings.notifications_enabled = bool(enabled)
+        self.save()
+
+    def update_sound_mode(self, mode: str):
         """Update sound mode setting."""
         self.settings.sound_mode = mode
         self.save()
@@ -753,7 +758,7 @@ class SettingsManager:
             "always_on_top",
             "language",
             "price_change_basis",
-            "sound_mode",
+            "sound_mode", "notifications_enabled",
                 "normal_display", "minimal_display", "display_mode",
                 "window_width", "price_font_size", "card_kline_period", "card_kline_period_v2",
         }

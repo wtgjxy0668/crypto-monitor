@@ -112,6 +112,7 @@ class AlertDialog(Dialog):
         self.type_touch = RadioButton(_("Price touches target"))
         self.type_multiple = RadioButton(_("Price hits multiple of (Step)"))
         self.type_change = RadioButton(_("24h Change hits multiple of (Step %)"))
+        self.type_change_5m = RadioButton(_("Every 5 minutes rises/falls % alert once"))
 
         self.type_above.setChecked(True)
         self.type_above.toggled.connect(self._on_type_changed)
@@ -119,12 +120,14 @@ class AlertDialog(Dialog):
         self.type_touch.toggled.connect(self._on_type_changed)
         self.type_multiple.toggled.connect(self._on_type_changed)
         self.type_change.toggled.connect(self._on_type_changed)
+        self.type_change_5m.toggled.connect(self._on_type_changed)
 
         type_layout.addWidget(self.type_above)
         type_layout.addWidget(self.type_below)
         type_layout.addWidget(self.type_touch)
         type_layout.addWidget(self.type_multiple)
         type_layout.addWidget(self.type_change)
+        type_layout.addWidget(self.type_change_5m)
         content_layout.addWidget(type_container)
 
         # Target price input
@@ -231,7 +234,7 @@ class AlertDialog(Dialog):
         if self.type_multiple.isChecked():
             self.price_label.setText(_("Step Value:"))
             self.price_input.setPlaceholderText(_("e.g. 1000"))
-        elif self.type_change.isChecked():
+        elif (self.type_change.isChecked() or self.type_change_5m.isChecked()):
             self.price_label.setText(_("Step %:"))
             self.price_input.setPlaceholderText(_("e.g. 2.0"))
         else:
@@ -278,8 +281,8 @@ class AlertDialog(Dialog):
                 alert_type = "price_below"
             elif self.type_multiple.isChecked():
                 alert_type = "price_multiple"
-            elif self.type_change.isChecked():
-                alert_type = "price_change_pct"
+            elif (self.type_change.isChecked() or self.type_change_5m.isChecked()):
+                alert_type = "price_change_pct_5m" if self.type_change_5m.isChecked() else "price_change_pct"
             else:
                 alert_type = "price_touch"
 

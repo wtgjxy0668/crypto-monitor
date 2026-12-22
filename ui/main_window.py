@@ -43,6 +43,11 @@ class MainWindow(QMainWindow):
 
         self._settings_window: SettingsWindow | None = None
         self._cards: dict[str, CryptoCard] = {}
+        try:
+            from core.alert_manager import get_alert_manager
+            get_alert_manager().alert_triggered.connect(self._on_alert_triggered_red_name)
+        except Exception:
+            pass
         self._edit_mode = False
 
         # Core components
@@ -74,6 +79,11 @@ class MainWindow(QMainWindow):
 
         # Initial size adjustment
         QTimer.singleShot(100, self._view_manager.adjust_window_height)
+
+    def _on_alert_triggered_red_name(self, pair, *args):
+        card = self._cards.get(pair)
+        if card is not None:
+            card.mark_alert_name_red()
 
     def _setup_ui(self):
         """Setup the main window UI with Fluent Design components."""

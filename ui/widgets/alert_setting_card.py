@@ -136,6 +136,19 @@ class AlertSettingCard(ExpandGroupSettingCard):
         sound_layout.addWidget(self.sound_combo)
 
         layout.addWidget(sound_container)
+        notif_container = QWidget()
+        notif_layout = QHBoxLayout(notif_container)
+        notif_layout.setContentsMargins(0, 0, 0, 0)
+        notif_layout.setSpacing(12)
+        notif_label = BodyLabel(_("System Notifications"))
+        notif_label.setFixedWidth(120)
+        self.notifications_combo = ComboBox()
+        self.notifications_combo.addItems([_("On"), _("Off")])
+        self.notifications_combo.setCurrentIndex(0 if getattr(self._settings_manager.settings, "notifications_enabled", True) else 1)
+        self.notifications_combo.currentIndexChanged.connect(self._on_notifications_changed)
+        notif_layout.addWidget(notif_label)
+        notif_layout.addWidget(self.notifications_combo, 1)
+        layout.addWidget(notif_container)
 
         btn_layout = QHBoxLayout()
         btn_layout.setSpacing(10)
@@ -221,6 +234,9 @@ class AlertSettingCard(ExpandGroupSettingCard):
                 self.alerts_changed.emit()
                 break
 
+    def _on_notifications_changed(self, index: int):
+        self._settings_manager.update_notifications_enabled(index == 0)
+
     def _on_sound_mode_changed(self, text: str):
         if text == _("System Sound"):
             mode = "system"
@@ -245,6 +261,8 @@ class AlertSettingCard(ExpandGroupSettingCard):
         self.clear_btn.setEnabled(has_alerts)
 
     def _on_test_notification(self):
+        if not getattr(self._settings_manager.settings, "notifications_enabled", True):
+            return
         from core.notifier import get_notification_service
 
         get_notification_service().send_test_notification()

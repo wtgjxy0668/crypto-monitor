@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.24] - 2026-12-22
+
+### Added
+
+- **Alerts**: New "every 5 minutes rises/falls X%" alert type (rolling 5-minute window, absolute change, repeat cooldown and one-shot disable as before), a System Notifications on/off switch in settings (off suppresses system notifications only), and triggered alerts turn the card name red until the mouse hovers over that card.
+
 ## [0.5.23] - 2026-12-22
 
 ### Changed

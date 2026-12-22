@@ -228,5 +228,9 @@
   "error code": "错误代码",
   "is available.": "可用。",
   "sec": "秒",
-  "{count} symbols available": "共 {count} 个可用交易对"
+  "{count} symbols available": "共 {count} 个可用交易对",
+  "Every 5 minutes rises/falls % alert once": "每5分钟跌涨 % 提醒一次",
+  "System Notifications": "系统通知",
+  "On": "开",
+  "Off": "关"
 }
