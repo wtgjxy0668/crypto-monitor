@@ -564,9 +564,6 @@ class CryptoCard(CardWidget):
         except (ValueError, AttributeError):
             pct_val = 0.0
 
-        if pct_val == 0:
-            self.setStyleSheet("")
-            return
 
         is_up = pct_val > 0
         base_color = self._color_up if is_up else self._color_down
