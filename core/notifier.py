@@ -177,6 +177,16 @@ class NotificationService(QObject):
         except Exception as e:
             logger.error(f"Failed to send notification: {e}", exc_info=True)
 
+    def play_alert_sound(self):
+        settings=get_settings_manager().settings
+        if settings.sound_mode=="off": return False
+        if settings.sound_mode=="chime":
+            base_path=sys._MEIPASS if getattr(sys,"frozen",False) else os.getcwd()
+            self._play_sound(os.path.join(base_path,"assets","sounds","chime-alert.mp3")); return True
+        try:
+            from PyQt6.QtWidgets import QApplication; QApplication.beep(); return True
+        except Exception: return False
+
     def send_price_alert(
         self,
         pair: str,

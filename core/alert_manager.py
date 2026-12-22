@@ -212,6 +212,8 @@ class AlertManager(QObject):
                 previous_price=previous_price,
                 previous_pct=previous_pct,
             )
+        else:
+            self._notification_service.play_alert_sound()
 
         # Update alert state
         alert.last_triggered = time.time()

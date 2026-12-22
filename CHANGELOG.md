@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.29] - 2026-12-22
+
+### Changed
+
+- **Alerts**: When system notifications are off, alerts no longer pop up but still play the alert sound per sound_mode.
+
 ## [0.5.28] - 2026-12-22
 
 ### Changed
