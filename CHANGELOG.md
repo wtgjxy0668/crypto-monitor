@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.23] - 2026-12-22
+
+### Changed
+
+- **UI**: Card mini chart period now also includes 10 minutes (1/5/10/15 minutes or 1 hour; the 10-minute period merges pairs of 5-minute candles into 48 candles), and the card chart area now has a dark gray background.
+
 ## [0.5.22] - 2026-12-21
 
 ### Fixed

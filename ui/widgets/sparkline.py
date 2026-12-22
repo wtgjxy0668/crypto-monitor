@@ -97,6 +97,7 @@ class Sparkline(QWidget):
         body_width = 1.0
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(Qt.PenStyle.NoPen); painter.setBrush(QColor("#2b2b2b")); painter.drawRoundedRect(QRectF(0, 0, width, height), 4, 4)
         for i, (open_, high, low, close) in enumerate(candles):
             color = up_color if close >= open_ else down_color
             center_x = int(slot * i + slot / 2) + 0.5

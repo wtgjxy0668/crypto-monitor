@@ -686,6 +686,7 @@ class DisplaySettingCard(ExpandGroupSettingCard):
         self.card_kline_period_combo = ComboBox()
         self.card_kline_period_combo.addItem(_("1 minute"), userData="1m")
         self.card_kline_period_combo.addItem(_("5 minutes"), userData="5m")
+        self.card_kline_period_combo.addItem(_("10 minutes"), userData="10m")
         self.card_kline_period_combo.addItem(_("15 minutes"), userData="15m")
         self.card_kline_period_combo.addItem(_("1 hour"), userData="1h")
         self.card_kline_period_combo.setCurrentIndex(self.card_kline_period_combo.findData("5m"))

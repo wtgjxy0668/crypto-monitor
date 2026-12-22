@@ -639,10 +639,15 @@ class CryptoCard(CardWidget):
         mapping = {
             "1m": ("1m", 48),
             "5m": ("5m", 48),
+        "10m": ("5m", 96),
             "15m": ("15m", 48),
             "1h": ("1h", 48),
         }
         return mapping.get(str(period).lower(), ("5m", 48))
+
+    @staticmethod
+    def _merge_candles(candles):
+        return [(a[0], max(a[1], b[1]), min(a[2], b[2]), b[3]) for a, b in zip(candles[0::2], candles[1::2])]
 
     def showEvent(self, event):
         super().showEvent(event)
@@ -765,6 +770,8 @@ class CryptoCard(CardWidget):
             return
         if getattr(settings, "data_source", "") != source:
             return
+        if period == "10m":
+            data = self._merge_candles(data)
         self._card_chart_cache = {
             "timestamp": time.time(),
             "data": data,

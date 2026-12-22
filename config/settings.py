@@ -115,7 +115,7 @@ MODE_DISPLAY_FIELDS = (
 )
 
 
-CARD_KLINE_PERIODS = ("1m", "5m", "15m", "1h")
+CARD_KLINE_PERIODS = ("1m", "5m", "10m", "15m", "1h")
 CARD_KLINE_LEGACY_PERIODS = {"1h": "1m", "4h": "5m", "12h": "15m", "24h": "1h", "7d": "1h"}
 
 def normalize_card_kline_period(value, migrated=True):
