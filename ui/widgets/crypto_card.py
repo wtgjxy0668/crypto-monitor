@@ -152,7 +152,6 @@ class CryptoCard(CardWidget):
 
     def enterEvent(self, event):
         if self._alert_name_red and self._alert_hover_armed: self.clear_alert_name_red()
-        self.clear_alert_name_red()
         if getattr(self, "_display_mode", "normal") == "minimal":
             hover_card = getattr(self, "hover_card", None)
             if hover_card is not None:
