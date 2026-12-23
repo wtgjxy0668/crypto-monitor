@@ -130,7 +130,7 @@ class CryptoCard(CardWidget):
         self._alert_hover_armed=not self.underMouse()
         from PyQt6.QtGui import QCursor
         self._alert_cursor_pos=QCursor.pos()
-        self.setStyleSheet("QWidget#cryptoCard { background-color: #000000; border-radius: 8px; }")
+        self.setStyleSheet("QWidget#cryptoCard { background-color: #000000; border-radius: 8px; } QWidget#cryptoCard QWidget { background: transparent; } QWidget#cryptoCard QLabel { background: transparent; }")
         self.symbol_label.setStyleSheet("color: #FF0000; background-color: transparent; font-size: 12px; font-weight: bold; padding: 0;")
         self.update()
 
@@ -258,7 +258,7 @@ class CryptoCard(CardWidget):
 
         self.symbol_label = QLabel(symbol)
         self.symbol_label.setStyleSheet(
-            f"font-weight: bold; font-size: 12px; color: {text_color};"
+            f"font-weight: bold; font-size: 12px; color: {text_color}; background: transparent;"
         )
         self.symbol_label.setFixedWidth(40); header_layout.addWidget(self.symbol_label)
         if getattr(self, '_alert_name_red', False): self.mark_alert_name_red()
@@ -278,7 +278,7 @@ class CryptoCard(CardWidget):
 
         self.price_label = QLabel(_("Loading..."))
         self.price_label.setStyleSheet(
-            f"font-size: {self._price_font_size()}px; font-weight: 600;"
+            f"font-size: {self._price_font_size()}px; font-weight: 600; background: transparent;"
         )
         self.price_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(self.price_label)
@@ -513,7 +513,7 @@ class CryptoCard(CardWidget):
         self._last_price_text = display_text
         self._last_price_color = color
         self.price_label.setStyleSheet(
-            f"font-size: {self._price_font_size()}px; font-weight: 600; color: {color};"
+            f"font-size: {self._price_font_size()}px; font-weight: 600; background: transparent; color: {color};"
         )
 
     def set_connection_state(self, state: str):
@@ -522,7 +522,7 @@ class CryptoCard(CardWidget):
                 self.price_label.setText(self._last_price_text)
                 if self._last_price_color:
                     self.price_label.setStyleSheet(
-                        f"font-size: {self._price_font_size()}px; font-weight: 600; color: {self._last_price_color};"
+                        f"font-size: {self._price_font_size()}px; font-weight: 600; background: transparent; color: {self._last_price_color};"
                     )
             return
 
@@ -560,11 +560,11 @@ class CryptoCard(CardWidget):
         color = getattr(self, "_price_color", None)
         if color:
             self.price_label.setStyleSheet(
-                f"font-size: {self._price_font_size()}px; font-weight: 600; color: {color};"
+                f"font-size: {self._price_font_size()}px; font-weight: 600; background: transparent; color: {color};"
             )
         else:
             self.price_label.setStyleSheet(
-                f"font-size: {self._price_font_size()}px; font-weight: 600;"
+                f"font-size: {self._price_font_size()}px; font-weight: 600; background: transparent;"
             )
         self._card_chart_cache = {}
         self._fetch_card_chart()
@@ -603,7 +603,7 @@ class CryptoCard(CardWidget):
 
         self.setStyleSheet(
             f"CryptoCard {{ background-color: {bg_color}; "
-            f"border: 1px solid rgba(0,0,0,0.05); border-radius: 10px; }}"
+            f"border: 1px solid rgba(0,0,0,0.05); border-radius: 10px; }} CryptoCard QWidget {{ background: transparent; }} CryptoCard QLabel {{ background: transparent; }}"
         )
 
     def update_percentage(self, percentage: str):
@@ -614,7 +614,7 @@ class CryptoCard(CardWidget):
         self._current_percentage = "0.00%"
         self.price_label.setText(_("Loading..."))
         self.price_label.setStyleSheet(
-            f"font-size: {self._price_font_size()}px; font-weight: 600;"
+            f"font-size: {self._price_font_size()}px; font-weight: 600; background: transparent;"
         )
         self._hover_data = {"high": "0", "low": "0", "quote_volume": "0"}
         self._chart_cache = {}
