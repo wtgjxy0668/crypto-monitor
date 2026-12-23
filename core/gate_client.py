@@ -198,6 +198,7 @@ class GateWebSocketWorker(BaseWebSocketWorker):
         await self._refresh_daily_open_prices(self.pairs)
 
         self._read_task = self._loop.create_task(self._read_loop())
+        self._subscribed_pairs=set()  # new socket has no server-side subscriptions
         await self._update_subscriptions()
 
     async def _read_loop(self):

@@ -1,4 +1,6 @@
 import logging
+import threading
+import time
 
 from PyQt6.QtCore import QObject, pyqtSignal
 
@@ -25,6 +27,7 @@ class MarketDataController(QObject):
     def __init__(self, parent: QObject | None = None):
         super().__init__(parent)
         self._settings_manager = get_settings_manager()
+        self._seed_inflight=set(); self._seed_last_attempt={}; self._seed_generation=0
         self._price_tracker = PriceTracker()
         self._alert_manager = get_alert_manager()
         self._exchange_client = None
@@ -78,8 +81,33 @@ class MarketDataController(QObject):
         pairs = self._settings_manager.settings.crypto_pairs
         if self._exchange_client and pairs:
             self._exchange_client.subscribe(pairs)
+        for _p in pairs: self._maybe_seed_rolling(_p)
+
+    def _maybe_seed_rolling(self, pair):
+        items=self._settings_manager.get_alerts_for_pair(pair)
+        def val(a,k,d=None): return a.get(k,d) if isinstance(a,dict) else getattr(a,k,d)
+        if not any(val(a,'enabled',True) and val(a,'alert_type')=='price_change_pct_5m' and val(a,'pair',pair)==pair for a in items): return
+        if not self._alert_manager.needs_rolling_seed(pair): return
+        now=time.monotonic()
+        if pair in self._seed_inflight or now-self._seed_last_attempt.get(pair,-999)<60: return
+        client=self._exchange_client
+        if client is None or not hasattr(client,'fetch_klines'): return
+        self._seed_inflight.add(pair); self._seed_last_attempt[pair]=now; generation=self._seed_generation
+        def work():
+            try:
+                rows=client.fetch_klines(pair,'1m',8) or []; now_ts=time.time(); points=[]
+                for r in rows:
+                    if not isinstance(r,dict): continue
+                    ts=float(r.get('timestamp',0))/1000.0+60.0
+                    if ts<=now_ts+2: points.append((ts,float(r.get('close',0))))
+                if generation==self._seed_generation and client is self._exchange_client:
+                    self._alert_manager.seed_price_history(pair,points)
+            except Exception as e: logger.debug('rolling seed failed %s: %s',pair,e)
+            finally: self._seed_inflight.discard(pair)
+        threading.Thread(target=work,daemon=True).start()
 
     def _on_ticker_update(self, pair: str, data: TickerData):
+        self._maybe_seed_rolling(pair)
         """Handle ticker update from exchange."""
         # Update price tracker
         state = self._price_tracker.update_price(pair, data)
@@ -91,6 +119,7 @@ class MarketDataController(QObject):
         self.ticker_updated.emit(pair, state)
 
     def set_data_source(self):
+        self._seed_generation+=1; self._seed_last_attempt.clear()
         logger.info("Data source changed, switching client...")
         self._alert_manager.reset()
         self._price_tracker.clear_all()

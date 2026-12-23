@@ -33,6 +33,7 @@ def clamp_hover_position(x, y, width, height, available):
 
 
 class CryptoCard(CardWidget):
+    alert_cleared = pyqtSignal(str)
     ticker_updated = pyqtSignal(str, object)
     card_kline_period_changed = pyqtSignal(str)
     double_clicked = pyqtSignal(str)
@@ -43,8 +44,10 @@ class CryptoCard(CardWidget):
 
     def __init__(self, pair: str, parent: QWidget | None = None):
         super().__init__(parent)
+        self.setObjectName("cryptoCard"); self.setMouseTracking(True)
         self.pair = pair
         self._alert_name_red = False
+        self._alert_hover_armed=True; self._alert_cursor_pos=None
         self._edit_mode = False
         self._current_percentage = "0.00%"
         self._loaded_icon_url = None
@@ -114,6 +117,7 @@ class CryptoCard(CardWidget):
             )
         else:
             self.symbol_label.setFixedWidth(40)
+            self.symbol_label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
             self.sparkline.show()
             if self._main_layout.indexOf(self.price_label) < 0:
                 self._header_layout.removeWidget(self.price_label)
@@ -122,18 +126,32 @@ class CryptoCard(CardWidget):
         self.updateGeometry()
 
     def mark_alert_name_red(self):
-        self._alert_name_red = True
-        if hasattr(self, "symbol_label"):
-            self.symbol_label.setStyleSheet("background-color: #FF0000; color: #000000; border-radius: 3px; padding: 0 2px; font-size: 14px; font-weight: 600;")
+        self._alert_name_red=True
+        self._alert_hover_armed=not self.underMouse()
+        from PyQt6.QtGui import QCursor
+        self._alert_cursor_pos=QCursor.pos()
+        self.setStyleSheet("QWidget#cryptoCard { background-color: #000000; border-radius: 8px; }")
+        self.symbol_label.setStyleSheet("color: #FF0000; background-color: transparent; font-size: 12px; font-weight: bold; padding: 0;")
+        self.update()
 
     def clear_alert_name_red(self):
-        if not self._alert_name_red:
-            return
-        self._alert_name_red = False
-        if hasattr(self, "symbol_label"):
-            self.symbol_label.setStyleSheet("background-color: transparent; color: #FFFFFF; font-size: 14px; font-weight: 600;" if self._theme_mode == "dark" else "background-color: transparent; color: #000000; font-size: 14px; font-weight: 600;")
+        was=self._alert_name_red; self._alert_name_red=False
+        self.setStyleSheet("")
+        self.symbol_label.setStyleSheet(f"color: {'#FFFFFF' if getattr(self,'_theme_mode','light')=='dark' else '#333333'}; background-color: transparent; font-size: 12px; font-weight: bold; padding: 0;")
+        self.update()
+        if was: self.alert_cleared.emit(self.pair)
+
+    def mouseMoveEvent(self, event):
+        self._maybe_clear_alert_on_move(event)
+        super().mouseMoveEvent(event)
+
+    def _maybe_clear_alert_on_move(self, event):
+        if self._alert_name_red and not self._alert_hover_armed and self._alert_cursor_pos is not None:
+            from PyQt6.QtGui import QCursor
+            if (QCursor.pos()-self._alert_cursor_pos).manhattanLength()>8: self.clear_alert_name_red()
 
     def enterEvent(self, event):
+        if self._alert_name_red and self._alert_hover_armed: self.clear_alert_name_red()
         self.clear_alert_name_red()
         if getattr(self, "_display_mode", "normal") == "minimal":
             hover_card = getattr(self, "hover_card", None)
@@ -189,6 +207,7 @@ class CryptoCard(CardWidget):
         super().enterEvent(event)
 
     def leaveEvent(self, event):
+        self._alert_hover_armed=True
         self.hover_card.hide()
         super().leaveEvent(event)
 

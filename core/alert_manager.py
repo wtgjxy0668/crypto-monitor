@@ -28,6 +28,31 @@ class AlertManager(QObject):
         self._current_prices = {}
         self._price_history = {}
 
+    def needs_rolling_seed(self, pair, now=None):
+        now = time.time() if now is None else now
+        return not any(now - 360 <= ts <= now - 300 for ts, _ in self._price_history.get(pair, []))
+
+    def seed_price_history(self, pair, points, now=None):
+        """Merge historical (timestamp, price) points before live history only.
+
+        Never overwrites/replaces live points and is a no-op once a usable
+        ~5-minute reference exists, so repeat seeding cannot move it.
+        """
+        now = time.time() if now is None else now
+        if not self.needs_rolling_seed(pair, now):
+            return 0
+        history = self._price_history.setdefault(pair, [])
+        earliest = min((ts for ts, _ in history), default=None)
+        known = {ts for ts, _ in history}
+        added = 0
+        for ts, price in sorted(points):
+            ts, price = float(ts), float(price)
+            if price <= 0 or ts in known or (earliest is not None and ts >= earliest):
+                continue
+            history.append((ts, price)); known.add(ts); added += 1
+        history.sort()
+        return added
+
     def check_alerts(self, pair, price, percentage_str="0.00%"):
         """
         Check if any alerts should be triggered for the given price.

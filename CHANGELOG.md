@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.33] - 2026-12-23
+
+### Fixed
+
+- **5-minute change alert**: On startup, pair add, alert enable or data-source switch, recent 1-minute mark-price candles are fetched in the background to seed the 5-minute reference price, so alerts can fire immediately instead of waiting 5 minutes; fetch failure falls back to accumulating live prices.
+- **Gate reconnect**: Fixed reconnected Gate sockets not resubscribing (stale price stuck until restart); every reconnect now resubscribes all pairs, with existing zombie detection and backoff.
+- **Alert card**: Alerting pair moves to the front (first page) until hovered, then original order/page restore; card turns black with red symbol name, price colors unchanged, symbol size/position unchanged (no shift).
+
 ## [0.5.32] - 2026-12-22
 
 ### Fixed

@@ -63,6 +63,7 @@ class MainWindow(QMainWindow):
         setTheme(Theme.DARK if theme_mode == "dark" else Theme.LIGHT)
 
         self._setup_ui()
+        self._alert_front_pairs=[]; self._page_before_alert=None
 
         # Pagination Manager requires UI components to be initialized
         self._pagination_manager = PaginationManager(
@@ -81,9 +82,20 @@ class MainWindow(QMainWindow):
         QTimer.singleShot(100, self._view_manager.adjust_window_height)
 
     def _on_alert_triggered_red_name(self, pair, *args):
-        card = self._cards.get(pair)
-        if card is not None:
-            card.mark_alert_name_red()
+        card=self._cards.get(pair)
+        if card is None: return
+        if not self._alert_front_pairs:
+            self._page_before_alert=getattr(self._pagination_manager,'current_page',0)
+        if pair in self._alert_front_pairs: self._alert_front_pairs.remove(pair)
+        self._alert_front_pairs.insert(0,pair)
+        card.mark_alert_name_red()
+        self._update_cards_display()
+
+    def _on_alert_cleared(self, pair):
+        if pair in self._alert_front_pairs: self._alert_front_pairs.remove(pair)
+        if not self._alert_front_pairs and self._page_before_alert is not None:
+            self._pagination_manager.current_page=self._page_before_alert; self._page_before_alert=None
+        self._update_cards_display()
 
     def _setup_ui(self):
         """Setup the main window UI with Fluent Design components."""
@@ -170,6 +182,8 @@ class MainWindow(QMainWindow):
     def _load_pairs(self):
         """Load pairs from settings and subscribe."""
         pairs = self._settings_manager.settings.crypto_pairs
+        if getattr(self,'_alert_front_pairs',None):
+            front=[p for p in self._alert_front_pairs if p in pairs]; pairs=front+[p for p in pairs if p not in front]; self._pagination_manager.current_page=0
         self._pagination_manager.refresh_pagination_state(len(pairs))
         self._update_cards_display()
         self._market_controller.reload_pairs()
@@ -199,6 +213,7 @@ class MainWindow(QMainWindow):
                 card.view_alerts_requested.connect(self._on_view_alerts_requested)
                 card.card_kline_period_changed.connect(self._on_card_kline_period_changed)
                 self._cards[pair] = card
+            card.alert_cleared.connect(self._on_alert_cleared)
 
             card = self._cards[pair]
             card.set_edit_mode(self._edit_mode)
