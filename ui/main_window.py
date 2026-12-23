@@ -182,8 +182,6 @@ class MainWindow(QMainWindow):
     def _load_pairs(self):
         """Load pairs from settings and subscribe."""
         pairs = self._settings_manager.settings.crypto_pairs
-        if getattr(self,'_alert_front_pairs',None):
-            front=[p for p in self._alert_front_pairs if p in pairs]; pairs=front+[p for p in pairs if p not in front]; self._pagination_manager.current_page=0
         self._pagination_manager.refresh_pagination_state(len(pairs))
         self._update_cards_display()
         self._market_controller.reload_pairs()
@@ -191,6 +189,8 @@ class MainWindow(QMainWindow):
     def _update_cards_display(self):
         """Update the displayed cards based on current page."""
         pairs = self._settings_manager.settings.crypto_pairs
+        if getattr(self,'_alert_front_pairs',None):
+            front=[p for p in self._alert_front_pairs if p in pairs]; pairs=front+[p for p in pairs if p not in front]; self._pagination_manager.current_page=0
         visible_pairs = self._pagination_manager.get_visible_slice(pairs)
 
         # Clear existing cards from layout (but keep them cached)

@@ -573,8 +573,9 @@ class CryptoCard(CardWidget):
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setPen(QColor("#f5f5f5"))
-        painter.setBrush(QColor("#f5f5f5"))
+        bg = QColor(0,0,0) if getattr(self,'_alert_name_red',False) else QColor('#f5f5f5')
+        painter.setPen(bg)
+        painter.setBrush(bg)
         painter.drawRoundedRect(self.rect().adjusted(0, 0, -1, -1), 8, 8)
 
     def refresh_style(self):

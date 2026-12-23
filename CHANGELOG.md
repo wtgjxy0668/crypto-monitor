@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.34] - 2026-12-23
+
+### Fixed
+
+- **Alert card black background**: paintEvent now fills black while alert is active (grey-white paint previously covered the black stylesheet, only the red symbol name showed).
+- **Alert pair to front**: front-ordering now applies in _update_cards_display, so the alerting pair really moves to first position/page and stays across price refreshes until hovered.
+
 ## [0.5.33] - 2026-12-23
 
 ### Fixed
