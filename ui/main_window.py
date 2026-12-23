@@ -213,7 +213,7 @@ class MainWindow(QMainWindow):
                 card.view_alerts_requested.connect(self._on_view_alerts_requested)
                 card.card_kline_period_changed.connect(self._on_card_kline_period_changed)
                 self._cards[pair] = card
-            card.alert_cleared.connect(self._on_alert_cleared)
+                card.alert_cleared.connect(self._on_alert_cleared)
 
             card = self._cards[pair]
             card.set_edit_mode(self._edit_mode)
