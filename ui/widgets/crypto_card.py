@@ -130,11 +130,12 @@ class CryptoCard(CardWidget):
         self._alert_hover_armed=not self.underMouse()
         from PyQt6.QtGui import QCursor
         self._alert_cursor_pos=QCursor.pos()
-        self.setStyleSheet("QWidget#cryptoCard { background-color: #000000; border-radius: 8px; } QWidget#cryptoCard QWidget { background: transparent; } QWidget#cryptoCard QLabel { background: transparent; }")
+        self.setStyleSheet("QWidget#cryptoCard { background-color: #000000; border-radius: 8px; } QWidget#cryptoCard QWidget { background: transparent; } QWidget#cryptoCard QLabel { background: transparent; }"); self.sparkline.set_background_color("#000000")
         self.symbol_label.setStyleSheet("color: #FF0000; background-color: transparent; font-size: 12px; font-weight: bold; padding: 0;")
         self.update()
 
     def clear_alert_name_red(self):
+        self.sparkline.set_background_color("#454545")
         was=self._alert_name_red; self._alert_name_red=False
         self.setStyleSheet("")
         self.symbol_label.setStyleSheet(f"color: #FFFFFF; background-color: transparent; font-size: 12px; font-weight: bold; padding: 0;")
@@ -603,7 +604,7 @@ class CryptoCard(CardWidget):
 
         self.setStyleSheet(
             f"CryptoCard {{ background-color: {bg_color}; "
-            f"border: 1px solid rgba(0,0,0,0.05); border-radius: 10px; }} CryptoCard QWidget {{ background: transparent; }} CryptoCard QLabel {{ background: transparent; }}"
+            f"border: 1px solid rgba(255,255,255,0.18); border-radius: 10px; }} CryptoCard QWidget {{ background: transparent; }} CryptoCard QLabel {{ background: transparent; }}"
         )
 
     def update_percentage(self, percentage: str):

@@ -116,12 +116,12 @@ class MainWindow(QMainWindow):
 
         central = QWidget()
         theme_mode = self._settings_manager.settings.theme_mode
-        bg_color = "#1B2636" if theme_mode == "dark" else "#FAFAFA"
+        bg_color = "#454545"
         central.setStyleSheet(
             f"""
             QWidget {{
                 background-color: {bg_color};
-                border-radius: 8px;
+                border-radius: 8px; color: #FFFFFF; }} QLabel {{ color: #FFFFFF; background: transparent; }} QPushButton, QToolButton {{ color: #FFFFFF; background: transparent; border: none; }} QPushButton:hover, QToolButton:hover {{ background: rgba(255,255,255,0.15); }} QPushButton:pressed, QToolButton:pressed {{ background: rgba(255,255,255,0.25); }} QWidget {{
             }}
         """
         )

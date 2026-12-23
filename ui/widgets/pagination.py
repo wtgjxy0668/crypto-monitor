@@ -2,6 +2,7 @@
 Pagination widget for navigating between pages.
 """
 
+from PyQt6.QtGui import QColor
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QWidget
 
@@ -55,7 +56,7 @@ class Pagination(QWidget):
 
         theme_mode = get_settings_manager().settings.theme_mode
 
-        if theme_mode == "dark":
+        if True:
             style = """
                 QPushButton#pageButton {
                     background: transparent;
@@ -81,9 +82,9 @@ class Pagination(QWidget):
             style = """
                 QPushButton#pageButton {
                     background: transparent;
-                    border: 1px solid #CCCCCC;
+                    border: 1px solid #FFFFFF;
                     border-radius: 4px;
-                    color: #333333;
+                    color: #FFFFFF;
                     font-size: 12px;
                 }
                 QPushButton#pageButton:hover {
@@ -91,11 +92,11 @@ class Pagination(QWidget):
                     border-color: #999999;
                 }
                 QPushButton#pageButton:disabled {
-                    color: #CCCCCC;
+                    color: #FFFFFF;
                     border-color: #E0E0E0;
                 }
                 QLabel#pageLabel {
-                    color: #333333;
+                    color: #FFFFFF;
                     font-size: 12px;
                 }
             """

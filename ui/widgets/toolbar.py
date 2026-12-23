@@ -2,6 +2,7 @@
 Toolbar widget with window controls using Fluent Design.
 """
 
+from PyQt6.QtGui import QColor
 from PyQt6.QtCore import pyqtSignal
 from PyQt6.QtWidgets import QHBoxLayout, QWidget
 from qfluentwidgets import FluentIcon as FIF
@@ -34,35 +35,35 @@ class Toolbar(QWidget):
         layout.addStretch()
 
         # Settings button - using Fluent Icon
-        self.settings_btn = TransparentToolButton(FIF.SETTING, self)
+        self.settings_btn = TransparentToolButton(FIF.SETTING.icon(color=QColor(255,255,255)), self)
         self.settings_btn.setFixedSize(24, 24)
         self.settings_btn.setToolTip(_("Settings"))
         self.settings_btn.clicked.connect(self.settings_clicked)
         layout.addWidget(self.settings_btn)
 
         # Add pair button - using Fluent Icon
-        self.add_btn = TransparentToolButton(FIF.ADD, self)
+        self.add_btn = TransparentToolButton(FIF.ADD.icon(color=QColor(255,255,255)), self)
         self.add_btn.setFixedSize(24, 24)
         self.add_btn.setToolTip(_("Add Pair"))
         self.add_btn.clicked.connect(self.add_clicked)
         layout.addWidget(self.add_btn)
 
         # Minimize button - using Fluent Icon
-        self.minimize_btn = TransparentToolButton(FIF.MINIMIZE, self)
+        self.minimize_btn = TransparentToolButton(FIF.MINIMIZE.icon(color=QColor(255,255,255)), self)
         self.minimize_btn.setFixedSize(24, 24)
         self.minimize_btn.setToolTip(_("Minimize"))
         self.minimize_btn.clicked.connect(self.minimize_clicked)
         layout.addWidget(self.minimize_btn)
 
         # Pin button - using Fluent Icon
-        self.pin_btn = TransparentToolButton(FIF.PIN, self)
+        self.pin_btn = TransparentToolButton(FIF.PIN.icon(color=QColor(255,255,255)), self)
         self.pin_btn.setFixedSize(24, 24)
         self.pin_btn.setToolTip(_("Pin Window"))
         self.pin_btn.clicked.connect(self._toggle_pin)
         layout.addWidget(self.pin_btn)
 
         # Close button - using Fluent Icon
-        self.close_btn = TransparentToolButton(FIF.CLOSE, self)
+        self.close_btn = TransparentToolButton(FIF.CLOSE.icon(color=QColor(255,255,255)), self)
         self.close_btn.setFixedSize(24, 24)
         self.close_btn.setToolTip(_("Close"))
         self.close_btn.clicked.connect(self.close_clicked)
