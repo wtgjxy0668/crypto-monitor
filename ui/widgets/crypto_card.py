@@ -137,7 +137,7 @@ class CryptoCard(CardWidget):
     def clear_alert_name_red(self):
         was=self._alert_name_red; self._alert_name_red=False
         self.setStyleSheet("")
-        self.symbol_label.setStyleSheet(f"color: {'#FFFFFF' if getattr(self,'_theme_mode','light')=='dark' else '#333333'}; background-color: transparent; font-size: 12px; font-weight: bold; padding: 0;")
+        self.symbol_label.setStyleSheet(f"color: #FFFFFF; background-color: transparent; font-size: 12px; font-weight: bold; padding: 0;")
         self.update()
         if was: self.alert_cleared.emit(self.pair)
 
@@ -239,7 +239,7 @@ class CryptoCard(CardWidget):
             text_color = "#FFFFFF"
             secondary_color = "#AAAAAA"
         else:
-            text_color = "#333333"
+            text_color = "#FFFFFF"
             secondary_color = "#666666"
 
         layout = QVBoxLayout(self)
@@ -573,7 +573,7 @@ class CryptoCard(CardWidget):
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        bg = QColor(0,0,0) if getattr(self,'_alert_name_red',False) else QColor('#f5f5f5')
+        bg = QColor(0,0,0) if getattr(self,'_alert_name_red',False) else QColor('#454545')
         painter.setPen(bg)
         painter.setBrush(bg)
         painter.drawRoundedRect(self.rect().adjusted(0, 0, -1, -1), 8, 8)
@@ -599,7 +599,7 @@ class CryptoCard(CardWidget):
         c = QColor(base_color)
         r, g, b = c.red(), c.green(), c.blue()
 
-        bg_color = "#f5f5f5"
+        bg_color = "#454545"
 
         self.setStyleSheet(
             f"CryptoCard {{ background-color: {bg_color}; "

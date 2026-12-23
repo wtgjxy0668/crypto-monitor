@@ -26,13 +26,23 @@ class PaginationManager:
 
         self._auto_scroll_timer = QTimer(parent_widget)
         self._auto_scroll_timer.timeout.connect(self._on_auto_scroll_timer)
+        self._alert_locked=False
 
         # Signal connection
         self._pagination.page_changed.connect(self._on_page_changed)
 
+    def set_alert_lock(self, locked):
+        if locked:
+            self._alert_locked=True
+            self._auto_scroll_timer.stop()
+            if self._pagination.current_page()!=1:
+                self._pagination.set_current_page(1)
+        elif self._alert_locked:
+            self._alert_locked=False
+            self.setup_auto_scroll()
     def setup_auto_scroll(self):
         """Setup or update auto scroll based on settings."""
-        if self._settings_manager.settings.auto_scroll:
+        if self._settings_manager.settings.auto_scroll and not getattr(self,'_alert_locked',False):
             interval_ms = self._settings_manager.settings.scroll_interval * 1000
             self._auto_scroll_timer.start(interval_ms)
         else:
@@ -66,10 +76,8 @@ class PaginationManager:
         self._pagination.setVisible(total_pages > 1)
 
     def handle_wheel_event(self, event) -> bool:
-        """
-        Handle mouse wheel for page switching.
-        Returns True if event was handled.
-        """
+        if getattr(self,'_alert_locked',False):
+            return True
         delta = event.angleDelta().y()
         if delta != 0:
             current_page = self._pagination.current_page()
@@ -94,6 +102,8 @@ class PaginationManager:
 
     def _on_auto_scroll_timer(self):
         """Handle auto scroll timer timeout."""
+        if getattr(self,'_alert_locked',False):
+            return
         if not self._parent.isVisible():
             return
 

@@ -85,7 +85,7 @@ class MainWindow(QMainWindow):
         card=self._cards.get(pair)
         if card is None: return
         if not self._alert_front_pairs:
-            self._page_before_alert=getattr(self._pagination_manager,'current_page',0)
+            self._page_before_alert=self.pagination.current_page()
         if pair in self._alert_front_pairs: self._alert_front_pairs.remove(pair)
         self._alert_front_pairs.insert(0,pair)
         card.mark_alert_name_red()
@@ -94,7 +94,7 @@ class MainWindow(QMainWindow):
     def _on_alert_cleared(self, pair):
         if pair in self._alert_front_pairs: self._alert_front_pairs.remove(pair)
         if not self._alert_front_pairs and self._page_before_alert is not None:
-            self._pagination_manager.current_page=self._page_before_alert; self._page_before_alert=None
+            self._pagination_manager.set_alert_lock(False); self.pagination.set_current_page(self._page_before_alert or 1); self._page_before_alert=None
         self._update_cards_display()
 
     def _setup_ui(self):
@@ -190,7 +190,7 @@ class MainWindow(QMainWindow):
         """Update the displayed cards based on current page."""
         pairs = self._settings_manager.settings.crypto_pairs
         if getattr(self,'_alert_front_pairs',None):
-            front=[p for p in self._alert_front_pairs if p in pairs]; pairs=front+[p for p in pairs if p not in front]; self._pagination_manager.current_page=0
+            front=[p for p in self._alert_front_pairs if p in pairs]; pairs=front+[p for p in pairs if p not in front]; self._pagination_manager.set_alert_lock(True)
         visible_pairs = self._pagination_manager.get_visible_slice(pairs)
 
         # Clear existing cards from layout (but keep them cached)
@@ -264,6 +264,8 @@ class MainWindow(QMainWindow):
             self._settings_window.raise_()
 
     def _on_page_changed(self, page: int):
+        if getattr(self,'_alert_front_pairs',None) and page!=1:
+            self.pagination.set_current_page(1); return
         """Handle page change."""
         self._update_cards_display()
 
