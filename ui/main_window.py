@@ -235,6 +235,11 @@ class MainWindow(QMainWindow):
             except Exception:
                 pass
 
+    def _sync_settings_pairs(self):
+        win = getattr(self, '_settings_window', None)
+        if win is not None:
+            win.refresh_pairs_from_settings(force=True)
+
     def _open_settings(self):
         """Open settings window."""
         if self._settings_window is None:
@@ -260,6 +265,7 @@ class MainWindow(QMainWindow):
             )
             self._settings_window.show()
         else:
+            self._settings_window.refresh_pairs_from_settings(force=not self._settings_window.isVisible())
             self._settings_window.show()
             self._settings_window.raise_()
 
@@ -333,6 +339,7 @@ class MainWindow(QMainWindow):
     def _add_pair(self, pair: str):
         if self._settings_manager.add_pair(pair):
             self._load_pairs()
+            self._sync_settings_pairs()
 
     def _remove_pair(self, pair: str):
         if self._settings_manager.remove_pair(pair):
@@ -341,6 +348,7 @@ class MainWindow(QMainWindow):
                 del self._cards[pair]
             self._market_controller.clear_pair_data(pair)
             self._load_pairs()
+            self._sync_settings_pairs()
 
     def _normalize_data_source(self, source: str) -> str:
         raw = (source or "").strip()

@@ -65,6 +65,7 @@ class SettingsWindow(QMainWindow):
         self._theme_mode = theme_mode
 
         self._setup_ui()
+        self._loaded_pairs = []
         self._load_settings()
         for widget in self.findChildren((QComboBox, QAbstractSpinBox, QSlider)):
             widget.installEventFilter(self)
@@ -269,6 +270,21 @@ class SettingsWindow(QMainWindow):
         }
 
 
+    def refresh_pairs_from_settings(self, force=False):
+        if not hasattr(self, 'pairs_page'):
+            return
+        current = list(self._settings_manager.settings.crypto_pairs)
+        page_pairs = list(self.pairs_page.get_pairs())
+        if not force and page_pairs != list(getattr(self, '_loaded_pairs', [])):
+            return
+        if page_pairs != current:
+            self.pairs_page.set_pairs(current)
+        self._loaded_pairs = list(current)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self.refresh_pairs_from_settings()
+
     def _load_settings(self):
         """Load settings into pages."""
         s = self._settings_manager.settings
@@ -294,6 +310,7 @@ class SettingsWindow(QMainWindow):
 
         # Pairs Page
         self.pairs_page.set_pairs(s.crypto_pairs)
+        self._loaded_pairs = list(s.crypto_pairs)
 
         # Notifications Page
         # NOTE: In old code, AlertSettingCard managed its own loading/saving logic?
@@ -345,6 +362,10 @@ class SettingsWindow(QMainWindow):
 
         # --- Pairs ---
         new_pairs = self.pairs_page.get_pairs()
+        _current_pairs = list(self._settings_manager.settings.crypto_pairs)
+        if list(new_pairs) == list(getattr(self, '_loaded_pairs', [])) and _current_pairs != list(new_pairs):
+            new_pairs = _current_pairs
+            self.pairs_page.set_pairs(new_pairs)
 
         # Change detection
         theme_changed = s.theme_mode != new_theme
@@ -398,6 +419,7 @@ class SettingsWindow(QMainWindow):
         self._settings_manager.update_data_source(new_source)
         self._settings_manager.update_proxy(new_proxy)
         self._settings_manager.update_pairs(new_pairs)
+        self._loaded_pairs = list(new_pairs)
 
         # Notifications
         # AlertSettingCard handles its own saving via internal logic if I recall correctly?
